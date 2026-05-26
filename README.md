@@ -16,6 +16,28 @@
 
 ---
 
+## Table of contents
+
+- [Overview](#overview)
+- [Quick start (local)](#quick-start-local)
+- [Screenshots](#screenshots)
+- [Main features](#main-features)
+- [Tech stack](#tech-stack)
+- [Repository layout](#repository-layout)
+- [Prerequisites](#prerequisites)
+- [Environment configuration](#environment-configuration)
+- [Local development](#local-development)
+- [Docker Compose](#docker-compose-dev--prod)
+- [Sample data (seed)](#sample-data-seed)
+- [Main API](#main-api)
+- [Useful scripts](#useful-scripts)
+- [CI](#ci)
+- [Roadmap](#roadmap)
+- [Known limitations](#known-limitations-fresher--portfolio-scope)
+- [License](#license)
+
+---
+
 ## Overview
 
 The system includes:
@@ -34,6 +56,68 @@ In many university SOA courses, **“service-oriented”** does not strictly mea
 
 ---
 
+## Quick start (local)
+
+Minimal path to run the app on your machine (details in later sections):
+
+```bash
+# 1) MongoDB running on localhost:27017 (or: docker compose up mongodb -d)
+
+# 2) Backend env
+cd backend
+cp .env.example .env          # Windows: Copy-Item .env.example .env
+# Edit JWT_SECRET (≥ 16 chars) if needed
+
+npm install
+npm run seed:all              # users + room types + rooms
+npm start                     # http://localhost:5000
+
+# 3) Frontend (new terminal)
+cd ../frontend
+npm install
+npm run dev                   # http://localhost:5173
+```
+
+Login (after seed): `receptionist@hotel.com` / `HotelDemo1` — see [Test accounts](#test-accounts-after-seeding-users).
+
+Health check: `GET http://localhost:5000/api/health` → `{ "ok": true }`.
+
+---
+
+## Screenshots
+
+Demo screens from a local run after `npm run seed:all` (see [Test accounts](#test-accounts-after-seeding-users)). Images live in [`docs/screenshots/`](docs/screenshots/).
+
+<p align="center">
+  <img src="docs/screenshots/login.png" alt="Login" width="420" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/receptionist-bookings.png" alt="Receptionist dashboard" width="420" />
+</p>
+<p align="center"><em>Login · Receptionist</em></p>
+
+<p align="center">
+  <img src="docs/screenshots/manager-dashboard.png" alt="Manager dashboard" width="420" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/accountant-invoices.png" alt="Accountant dashboard" width="420" />
+</p>
+<p align="center"><em>Manager · Accountant</em></p>
+
+<p align="center">
+  <img src="docs/screenshots/housekeeping-dashboard.png" alt="Housekeeping dashboard" width="420" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/maintenance-dashboard.png" alt="Maintenance dashboard" width="420" />
+</p>
+<p align="center"><em>Housekeeping · Maintenance</em></p>
+
+<p align="center">
+  <img src="docs/screenshots/forbidden.png" alt="Forbidden — wrong role" width="420" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/swagger-api-docs.png" alt="Swagger API docs" width="420" />
+</p>
+<p align="center"><em>Forbidden (wrong role) · Swagger <code>/api/docs</code></em></p>
+
+---
+
 ## Main features
 
 - JWT authentication and role-based access.
@@ -42,89 +126,8 @@ In many university SOA courses, **“service-oriented”** does not strictly mea
 - Invoices, transactions, revenue and occupancy reports.
 - Staff accounts (manager).
 - Maintenance requests and workflow status.
-- Role-specific dashboards.
+- Role-specific dashboards (`/forbidden` for wrong role, `/not-found` for unknown routes when logged out).
 - Optional Gmail API for booking reminders.
-
----
-
-## Screenshots
-
-Store demo images under **`docs/screenshots/`** (PNG, JPG, or WebP). In Markdown, paths are **relative to the repository root** (same folder as this `README.md`).
-
-### Recommended captures
-
-| Suggested filename | What to show |
-| --- | --- |
-| `login.png` | Login page |
-| `receptionist-bookings.png` | Receptionist — bookings (or guests / rooms tab) |
-| `manager-dashboard.png` | Manager — dashboard or reports |
-| `accountant-invoices.png` | Accountant — invoices or transactions |
-| `housekeeping-dashboard.png` | Housekeeping dashboard |
-| `maintenance-dashboard.png` | Maintenance dashboard |
-| `forbidden.png` | `/forbidden` when opening another role’s URL |
-| `swagger-api-docs.png` | Swagger UI at `/api/docs` (non-production or `ENABLE_SWAGGER=true`) |
-
-More naming ideas: [`docs/screenshots/README.md`](docs/screenshots/README.md).
-
-### How to add images to this README
-
-1. Save files into `docs/screenshots/` (e.g. `docs/screenshots/login.png`).
-2. Embed using **Markdown** (simplest):
-
-   ```markdown
-   ![Login](docs/screenshots/login.png)
-   ```
-
-3. Or use **HTML** for width (useful on GitHub for large captures):
-
-   ```html
-   <p align="center">
-     <img src="docs/screenshots/login.png" alt="Login" width="780" />
-   </p>
-   ```
-
-4. Optional caption (italic line directly under the image in Markdown):
-
-   ```markdown
-   ![Login](docs/screenshots/login.png)
-   *Seeded accounts — see “Test accounts” below*
-   ```
-
-5. Commit **both** the images and `README.md`, then push. Keep individual files reasonably small (large binaries slow down `git clone`).
-
-### Gallery template
-
-**Uncomment** the block below (remove the `<!--` and `-->` lines) **after** the matching files exist. Until then, leave it commented so GitHub does not show broken images.
-
-<!--
-<p align="center">
-  <img src="docs/screenshots/login.png" alt="Login" width="420" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/receptionist-bookings.png" alt="Receptionist bookings" width="420" />
-</p>
-<p align="center"><em>Login · Receptionist — bookings</em></p>
-
-<p align="center">
-  <img src="docs/screenshots/manager-dashboard.png" alt="Manager dashboard" width="420" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/accountant-invoices.png" alt="Accountant invoices" width="420" />
-</p>
-<p align="center"><em>Manager · Accountant</em></p>
-
-<p align="center">
-  <img src="docs/screenshots/housekeeping-dashboard.png" alt="Housekeeping" width="420" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/maintenance-dashboard.png" alt="Maintenance" width="420" />
-</p>
-<p align="center"><em>Housekeeping · Maintenance</em></p>
-
-<p align="center">
-  <img src="docs/screenshots/forbidden.png" alt="Forbidden role" width="420" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/swagger-api-docs.png" alt="Swagger UI" width="420" />
-</p>
-<p align="center"><em>Forbidden (wrong role) · Swagger <code>/api/docs</code></em></p>
--->
 
 ---
 
@@ -150,7 +153,7 @@ More naming ideas: [`docs/screenshots/README.md`](docs/screenshots/README.md).
 ### DevOps
 
 - Docker, Docker Compose
-- GitHub Actions (CI: **lint** + backend tests + frontend tests + build — see `.github/workflows/ci.yml`)
+- GitHub Actions — see [CI](#ci)
 
 ---
 
@@ -159,38 +162,29 @@ More naming ideas: [`docs/screenshots/README.md`](docs/screenshots/README.md).
 ```text
 CK_SOA/
 ├─ LICENSE
-├─ .env.example              # Template for Docker Compose (root) — copy to `.env`
+├─ .env.example                    # Docker Compose (root) — copy to `.env`
+├─ .github/
+│  ├─ workflows/ci.yml
+│  └─ pull_request_template.md
 ├─ backend/
-│  ├─ .env.example           # Template for local backend / seed scripts — copy to `backend/.env`
-│  ├─ app.js                 # Express app factory (used by server + tests)
-│  ├─ server.js              # listen + DB connect + scheduler
-│  ├─ config/
-│  │  ├─ openapi.json        # OpenAPI spec for Swagger UI
-│  │  └─ ...
-│  ├─ eslint.config.mjs
-│  ├─ controllers/
-│  ├─ middleware/
-│  ├─ models/
-│  ├─ routes/api/
+│  ├─ .env.example                 # Local backend / seeds — copy to `backend/.env`
+│  ├─ app.js                       # Express app factory (server + tests)
+│  ├─ server.js
+│  ├─ config/openapi.json
+│  ├─ controllers/ middleware/ models/ routes/api/
 │  ├─ scripts/seeders/
-│  ├─ services/
-│  ├─ tests/
-│  └─ ...
+│  ├─ services/ tests/ validators/
+│  └─ Dockerfile
 ├─ docs/
-│  ├─ screenshots/           # Demo images for this README (see docs/screenshots/README.md)
-│  └─ ...
+│  ├─ screenshots/                 # Demo images for README
+│  ├─ branch-protection-checklist.md
+│  └─ role-based-api-test-matrix.md
 ├─ frontend/
-│  ├─ .env.example
-│  ├─ eslint.config.js
-│  ├─ src/components/
-│  ├─ src/pages/             # Login, Forbidden, NotFound, role dashboards
-│  ├─ src/services/
-│  ├─ src/hooks/
-│  ├─ src/utils/             # e.g. escapeHtml for safe print/download HTML
-│  ├─ src/config/api.js
+│  ├─ index.html                   # Vite entry
+│  ├─ public/                      # favicon, manifest, robots.txt
+│  ├─ src/                         # pages, components, services, hooks
 │  ├─ vite.config.js
 │  └─ Dockerfile
-├─ .github/workflows/ci.yml
 ├─ mongo-init/rs-init.js
 ├─ docker-compose.yml
 └─ Postman_Collection.json
@@ -200,18 +194,20 @@ CK_SOA/
 
 ## Prerequisites
 
-- Node.js LTS (18+ recommended; CI uses Node 20)
+- Node.js LTS (**18+** recommended; **CI uses Node 20**)
 - npm
-- MongoDB (if not using Docker locally)
-- Docker Desktop (if using Docker)
+- **MongoDB** reachable at `mongodb://localhost:27017` for local dev (install locally, or start only the DB container: `docker compose up mongodb -d`)
+- Docker Desktop (optional, for full `dev` / `prod` profiles)
 
 ---
 
 ## Environment configuration
 
-### 1) Backend `backend/.env`
+### 1) Backend `backend/.env` (required for `npm start` and seeds)
 
-Copy from the template (or run `npm run env:init` inside `backend/` to create `backend/.env` if it is missing):
+The server **exits** if `JWT_SECRET` (≥ 16 characters) or `FRONTEND_URL` is missing.
+
+Copy from the template (or run `npm run env:init` inside `backend/`):
 
 ```bash
 cd backend
@@ -220,7 +216,7 @@ cp .env.example .env
 
 Windows (PowerShell): `Copy-Item .env.example .env`
 
-Fill at least **`MONGODB_URL`**, **`JWT_SECRET`** (≥ 16 characters), and **`FRONTEND_URL`**. For local dev you often hit both Vite (`5173`) and a production-style frontend (`3000`); **comma-separated** origins are supported, for example:
+Example (comma-separated CORS origins for Vite `5173` and prod-style `3000`):
 
 ```env
 MONGODB_URL=mongodb://localhost:27017/hotel_management
@@ -233,13 +229,16 @@ GMAIL_REFRESH_TOKEN=
 GMAIL_SENDER_EMAIL=
 ```
 
-Optional booking reminder tuning (defaults exist) — see full list in `backend/.env.example`.
+Optional booking reminder variables — see `backend/.env.example`.
 
-> Security: do not commit real secrets to GitHub.
+> **Security:** never commit `backend/.env` or root `.env` to GitHub.
 
 ### 2) Frontend `frontend/.env` (optional)
 
-Copy `frontend/.env.example` to `frontend/.env` if you need to change the API base URL:
+```bash
+cd frontend
+cp .env.example .env
+```
 
 ```env
 VITE_API_URL=http://localhost:5000/api
@@ -247,19 +246,26 @@ VITE_API_URL=http://localhost:5000/api
 
 ### 3) Docker Compose — root `.env`
 
-`docker-compose.yml` substitutes variables such as **`JWT_SECRET`** from a **`.env` file in the project root`** (Compose convention). Copy the template from the repository root:
+`docker-compose.yml` reads **`JWT_SECRET`** (and related vars) from **`.env` in the project root**:
 
 ```bash
+# From repository root
 cp .env.example .env
 ```
 
-Windows (PowerShell): `Copy-Item .env.example .env` — then edit `JWT_SECRET` and optional Gmail variables.
+Windows (PowerShell): `Copy-Item .env.example .env`
 
-The **`dev`** profile also mounts **`backend/.env`** into `backend-dev` for other settings; keep **`JWT_SECRET`** consistent with the root `.env` value you use for Compose so the backend container starts correctly.
+The **`dev`** profile also mounts **`backend/.env`** into `backend-dev`. Use the **same `JWT_SECRET`** in root `.env` and `backend/.env` so the container starts correctly.
 
 ---
 
 ## Local development
+
+### Before you start
+
+1. **MongoDB** is running (`mongodb://localhost:27017/hotel_management`).
+2. **`backend/.env`** exists (see [Environment configuration](#environment-configuration)).
+3. (Recommended) **`npm run seed:all`** in `backend/` before first login.
 
 ### Step 1: Install dependencies
 
@@ -271,23 +277,32 @@ cd ../frontend
 npm install
 ```
 
-### Step 2: Run backend
+### Step 2: Seed sample data (recommended)
+
+```bash
+cd backend
+npm run seed:all
+```
+
+### Step 3: Run backend
 
 ```bash
 cd backend
 npm start
 ```
 
-Backend: `http://localhost:5000` — health check: `GET http://localhost:5000/api/health` → `{ "ok": true }`.
+- API base: `http://localhost:5000/api`
+- Health: `GET http://localhost:5000/api/health` → `{ "ok": true }`
+- Swagger (non-production): `http://localhost:5000/api/docs`
 
-### Step 3: Run frontend (Vite)
+### Step 4: Run frontend (Vite)
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-Frontend: `http://localhost:5173`
+- UI: `http://localhost:5173`
 
 ---
 
@@ -295,29 +310,44 @@ Frontend: `http://localhost:5173`
 
 From the project root:
 
-> **Before first run:** create **root** `.env` from `.env.example` (at least `JWT_SECRET`). For **`dev`**, ensure `backend/.env` exists too (see [Environment configuration](#environment-configuration)).
+> **Before first run:** create **root** `.env` from `.env.example` (at least `JWT_SECRET`). For **`dev`**, also create **`backend/.env`**.
 
 ```bash
-# Production profile (Nginx + optimized image)
+# MongoDB only (optional — if you seed/run backend on the host)
+docker compose up mongodb -d
+
+# Production profile (Nginx + optimized images)
 docker compose --profile prod up -d --build
 
-# Development profile (hot reload via volume mounts)
+# Development profile (hot reload)
 docker compose --profile dev up -d --build
 ```
 
-After **`prod`** profile:
+| Profile | Frontend | Backend API |
+| --- | --- | --- |
+| `prod` | http://localhost:3000 | http://localhost:5000/api |
+| `dev` | http://localhost:5173 | http://localhost:5000/api |
 
-- Frontend: `http://localhost:3000`
-- Backend API: `http://localhost:5000/api`
+MongoDB: `mongodb://localhost:27017` — replica set `rs0`; fresh volumes run `mongo-init/rs-init.js`.
 
-After **`dev`** profile:
+### Seed data with Docker
 
-- Frontend: `http://localhost:5173`
-- Backend API: `http://localhost:5000/api`
+After MongoDB (and backend) are up, from your **host** (with `backend/.env` pointing at the container DB):
 
-MongoDB: `mongodb://localhost:27017` (container runs replica set `rs0`; on a fresh volume, `mongo-init/rs-init.js` runs `rs.initiate`).
+```bash
+cd backend
+# MONGODB_URL in backend/.env should be:
+# mongodb://localhost:27017/hotel_management
+npm run seed:all
+```
 
-Stop:
+Or exec into the dev backend container:
+
+```bash
+docker exec -it hotel_backend_dev sh -c "npm run seed:all"
+```
+
+Stop all services:
 
 ```bash
 docker compose down
@@ -327,13 +357,13 @@ docker compose down
 
 ## Sample data (seed)
 
-Seeds read **`backend/.env`** (including `MONGODB_URL`). From `backend/`:
+Seeds read **`backend/.env`** (`MONGODB_URL`). From `backend/`:
 
 ```bash
 npm run seed:all
 ```
 
-Or individual seeds:
+Individual seeds (order matters: `rooms` needs `room-types`):
 
 ```bash
 npm run seed:users
@@ -343,13 +373,15 @@ npm run seed:rooms
 
 ### Test accounts (after seeding users)
 
-- `manager@hotel.com`
-- `receptionist@hotel.com`
-- `accountant@hotel.com`
-- `housekeeper@hotel.com`
-- `maintenance@hotel.com`
+| Email | Role |
+| --- | --- |
+| `manager@hotel.com` | manager |
+| `receptionist@hotel.com` | receptionist |
+| `accountant@hotel.com` | accountant |
+| `housekeeper@hotel.com` | housekeeper |
+| `maintenance@hotel.com` | maintenance |
 
-Default password (after `npm run seed:users`): `HotelDemo1` (8+ chars, letter + number).
+**Password:** `HotelDemo1` (used for all seeded users).
 
 ---
 
@@ -357,66 +389,82 @@ Default password (after `npm run seed:users`): `HotelDemo1` (8+ chars, letter + 
 
 **Base URL:** `http://localhost:5000/api` (paths below are relative to `/api`).
 
-Most endpoints require `Authorization: Bearer <token>`; `POST /auth/login` is public.
+Most routes require `Authorization: Bearer <token>`. **`POST /auth/login`** is public.
 
-- **Health:** `GET /health` (no auth)
-- **Auth:** `POST /auth/login`, `GET /auth/profile`, `POST /auth/logout`
-- **Bookings:** `GET|POST /bookings`, `GET|PUT /bookings/:bookingId`, `POST /bookings/:bookingId/cancel`, `POST /bookings/:bookingId/invoice`
-- **Check-in/out:** `POST /checkin`, `POST /checkout`
-- **Rooms:** `GET|POST /rooms`, `GET /rooms/:roomId`, `PUT /rooms/:roomId`, `PUT /rooms/:roomId/status` (plus helper `GET`s: available, cleaning, maintenance, …)
-- **Room types:** `GET|POST /room-types`, `GET|PUT|DELETE /room-types/:id`
-- **Guests:** `GET|POST /guests`, `GET|PUT|DELETE /guests/:guestId`
-- **Employees (manager):** `GET|POST /employees`, `GET|PUT|DELETE /employees/:id`
-- **Invoices / payments:** `GET /invoices`, `GET /invoices/:invoiceId`, `GET /invoices/guest/:bookingId`, `GET /invoices/financial/:bookingId`, `GET /transactions`, `POST /payments`
-- **Reports:** `GET /reports/revenue`, `GET /reports/occupancy`, plus save/export routes (see `reportRoutes.js`)
-- **Dashboard (manager):** `GET /dashboard/revenue`
-- **Maintenance:** `POST /maintenance/issues`, `GET /maintenance/requests`, `GET /maintenance/requests/:requestId`, `PUT /maintenance/:requestId`, `PUT /maintenance/:requestId/complete`
+| Area | Endpoints |
+| --- | --- |
+| **Health** | `GET /health` (no auth) |
+| **Auth** | `POST /auth/login`, `GET /auth/profile`, `POST /auth/logout` |
+| **Bookings** | `GET\|POST /bookings`, `GET\|PUT /bookings/:bookingId`, `POST /bookings/:bookingId/cancel`, `POST /bookings/:bookingId/invoice` |
+| **Check-in/out** | `POST /checkin`, `POST /checkout` (receptionist) |
+| **Rooms** | `GET\|POST /rooms`, `GET\|PUT\|DELETE /rooms/:roomId`, `PUT /rooms/:roomId/status`; helpers: `GET /rooms/available`, `/cleaning`, `/maintenance`, `/status/realtime` |
+| **Room types** | `GET\|POST /room-types`, `GET\|PUT\|DELETE /room-types/:id` |
+| **Guests** | `GET\|POST /guests`, `GET\|PUT /guests/:guestId`, `DELETE /guests/:guestId` (delete: manager only) |
+| **Employees** | `GET\|POST /employees`, `GET\|PUT\|DELETE /employees/:id` (manager only) |
+| **Invoices** | `GET /invoices`, `GET /invoices/:invoiceId`, `GET /invoices/guest/:bookingId`, `GET /invoices/financial/:bookingId` |
+| **Payments** | `GET /transactions`, `POST /payments` |
+| **Reports** | `GET /reports/revenue`, `GET /reports/occupancy`, `GET /reports/comprehensive/export`, `POST /reports/revenue/save`, `POST /reports/occupancy/save`, `GET /reports`, `GET /reports/:reportId` (manager, accountant) |
+| **Dashboard** | `GET /dashboard/revenue` (manager) |
+| **Maintenance** | `POST /maintenance/issues`, `GET /maintenance/requests`, `GET /maintenance/requests/:requestId`, `PUT /maintenance/:requestId`, `PUT /maintenance/:requestId/complete` |
 
-Import `Postman_Collection.json` for quick API testing.
+Import **`Postman_Collection.json`** for quick testing.
 
-### Interactive API docs (Swagger UI)
+### Swagger UI
 
-When the backend is **not** in `NODE_ENV=production`, OpenAPI documentation is served at:
-
-- **`http://localhost:5000/api/docs`**
-
-To enable `/api/docs` in production as well (e.g. private demo), set `ENABLE_SWAGGER=true` in the environment. The spec file lives at `backend/config/openapi.json` (extend it as you add routes).
+- **Dev / non-production:** `http://localhost:5000/api/docs`
+- **Production:** set `ENABLE_SWAGGER=true` (see root `.env.example`)
+- Spec: `backend/config/openapi.json`
 
 ---
 
 ## Useful scripts
 
-### Backend
+### Backend (`backend/`)
 
-- `npm start`: run server
-- `npm test`: Jest tests
-- `npm run lint`: ESLint
-- `npm run seed:all`: run all seeds
-- `npm run env:init`: create `backend/.env` from `backend/.env.example` if missing
-- `npm run gmail:token`: obtain Gmail refresh token
-- `npm run check-role`: inspect user role
-- `npm run fix-accountant`: fix mis-typed accountant role
+| Script | Description |
+| --- | --- |
+| `npm start` | Run API server |
+| `npm test` | Jest + Supertest |
+| `npm run lint` | ESLint |
+| `npm run seed:all` | Seed users, room types, rooms |
+| `npm run env:init` | Create `backend/.env` from `.env.example` if missing |
+| `npm run gmail:token` | Gmail OAuth refresh token helper |
+| `npm run check-role` | Inspect user role in DB |
+| `npm run fix-accountant` | Fix typo role `accounttant` → `accountant` |
 
-### Frontend
+### Frontend (`frontend/`)
 
-- `npm run dev`: Vite dev server
-- `npm run build`: production build
-- `npm test`: Vitest
-- `npm run lint`: ESLint
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Vite dev server (`5173`) |
+| `npm run build` | Production build |
+| `npm test` | Vitest |
+| `npm run lint` | ESLint |
+
+---
+
+## CI
+
+GitHub Actions workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+
+- **Triggers:** push to `main`, all pull requests
+- **Backend job:** `npm ci` → lint → tests (`JWT_SECRET`, `NODE_ENV=test`)
+- **Frontend job:** `npm ci` → lint → tests → `npm run build`
+- **Node version in CI:** 20
 
 ---
 
 ## Roadmap
 
-- [x] OpenAPI / Swagger UI (`/api/docs`, `backend/config/openapi.json`).
-- [x] ESLint on backend and frontend; lint in CI.
-- [x] Additional API smoke tests (auth validation, protected route 401, `authorize` middleware).
-- [x] XSS-safe invoice HTML export + `/forbidden` page for wrong dashboard role.
-- [ ] More backend integration tests and frontend UI tests.
-- [ ] Clearer service layer per bounded context.
-- [x] Basic CI: GitHub Actions runs lint, backend tests, frontend tests and build.
-- [ ] Expand CI/CD: artifacts, automated deploy.
-- [ ] Finer-grained action-level authorization.
+- [x] OpenAPI / Swagger UI (`/api/docs`, `backend/config/openapi.json`)
+- [x] ESLint on backend and frontend; lint in CI
+- [x] API smoke tests (auth, 401, `authorize` middleware)
+- [x] XSS-safe invoice HTML export + `/forbidden` for wrong dashboard role
+- [x] Basic CI: lint, tests, frontend build
+- [ ] More backend integration tests and frontend UI tests
+- [ ] Clearer service layer per bounded context
+- [ ] Expand CI/CD: artifacts, automated deploy
+- [ ] Finer-grained action-level authorization
 
 ---
 
@@ -424,11 +472,11 @@ To enable `/api/docs` in production as well (e.g. private demo), set `ENABLE_SWA
 
 These are **accepted trade-offs** for a learning project; document them in interviews.
 
-- **JWT in `localStorage`**: convenient for SPAs but vulnerable if XSS ever exists in the app — mitigations include `httpOnly` cookies + CSRF strategy (not implemented here).
-- **Logout**: clears the client session; the JWT is **not revoked server-side** (stateless JWT).
-- **Role guard**: the UI redirects wrong-role users to **`/forbidden`**; the API still returns **403** — always enforce rules on the server (already done).
-- **Invoice print/download**: guest and room fields are **HTML-escaped** before `document.write` / file download to reduce XSS risk from stored data.
-- **API response `message` fields** (errors, rate limits, auth): **English**; keep new endpoints aligned so clients and tests stay predictable.
+- **JWT in `localStorage`**: convenient for SPAs but vulnerable if XSS ever exists — mitigations include `httpOnly` cookies + CSRF (not implemented here).
+- **Logout**: clears the client session; JWT is **not revoked server-side**.
+- **Role guard**: UI redirects wrong-role users to **`/forbidden`**; API returns **403** — server rules are enforced on routes.
+- **Invoice print/download**: guest/room fields are **HTML-escaped** before `document.write` / download.
+- **API `message` fields**: **English** for consistency with tests and OpenAPI.
 
 ---
 

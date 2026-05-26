@@ -1,22 +1,14 @@
-# Screenshots (optional)
+# Demo screenshots
 
-Save demo images in **this folder** (`docs/screenshots/`). The root [`README.md`](../../README.md) has a **[Screenshots](../../README.md#screenshots)** section with a checklist, step-by-step instructions, and a **Gallery template** (HTML comment block).
+Images used in the root [README](../../README.md#screenshots):
 
-## Quick steps
-
-1. Add files here, e.g. `login.png`.
-2. In the root `README.md`, use Markdown or HTML as shown in the Screenshots section.
-3. **Uncomment** the **Gallery template** in `README.md` after your files exist (or paste your own markup).
-
-## Suggested filenames
-
-- `login.png`
-- `receptionist-bookings.png`
-- `manager-dashboard.png`
-- `accountant-invoices.png`
-- `housekeeping-dashboard.png`
-- `maintenance-dashboard.png`
-- `forbidden.png`
-- `swagger-api-docs.png`
-
-Keeping this folder (even empty) documents where demos belong.
+| File | Screen |
+| --- | --- |
+| `login.png` | Login |
+| `receptionist-bookings.png` | Receptionist dashboard |
+| `manager-dashboard.png` | Manager dashboard |
+| `accountant-invoices.png` | Accountant dashboard |
+| `housekeeping-dashboard.png` | Housekeeping dashboard |
+| `maintenance-dashboard.png` | Maintenance dashboard |
+| `forbidden.png` | `/forbidden` (wrong role) |
+| `swagger-api-docs.png` | Swagger UI at `/api/docs` |
