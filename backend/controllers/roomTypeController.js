@@ -11,7 +11,7 @@ const ROOM_TYPES_CACHE_KEY = 'roomTypes:all';
  * @access  Private/Manager
  */
 const createRoomType = asyncHandler(async (req, res) => {
-  const { typeName, description, basePrice, capacity, amenities } = req.body;
+  const { typeName, description, basePrice, capacity, amenities, imageUrl } = req.body;
   
   const typeExists = await RoomType.findOne({ typeName });
   if(typeExists) {
@@ -22,6 +22,7 @@ const createRoomType = asyncHandler(async (req, res) => {
   const type = await RoomType.create({
     typeName,
     description,
+    imageUrl,
     basePrice,
     capacity,
     amenities
@@ -70,11 +71,12 @@ const getRoomTypeById = asyncHandler(async (req, res) => {
  * @access  Private/Manager
  */
 const updateRoomType = asyncHandler(async (req, res) => {
-    const { typeName, description, basePrice, capacity, amenities } = req.body;
+    const { typeName, description, basePrice, capacity, amenities, imageUrl } = req.body;
 
     const roomType = await RoomType.findByIdAndUpdate(req.params.id, {
         typeName,
         description,
+        ...(imageUrl !== undefined && { imageUrl }),
         basePrice,
         capacity,
         amenities

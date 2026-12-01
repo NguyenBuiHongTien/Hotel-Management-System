@@ -1,27 +1,24 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
-
 /* ----- Scoped tokens (module) ----- */
 .container {
-  --color-primary: var(--dash-gold, #d4af37);
-  --color-primary-light: var(--dash-gold-bright, #e8c547);
-  --color-bg: var(--dash-black, #030303);
-  --color-bg-gradient: linear-gradient(165deg, #0a0908 0%, var(--dash-black, #030303) 45%, #060605 100%);
-  --color-text: var(--dash-text, #faf6ec);
-  --color-text-light: var(--dash-text-muted, rgba(250, 246, 236, 0.58));
-  --color-border: var(--dash-border-gold, rgba(212, 175, 55, 0.22));
-  --color-card: var(--dash-elevated, #121210);
+  --color-primary: var(--dash-gold, #216350);
+  --color-primary-light: var(--dash-gold-bright, #216350);
+  --color-bg: var(--dash-black, #fff);
+  --color-text: var(--dash-text, #1f342f);
+  --color-text-light: var(--dash-text-muted);
+  --color-border: var(--dash-border-gold, rgba(33, 99, 80, 0.22));
+  --color-card: var(--dash-elevated, #fff);
   --radius-lg: 1rem;
   --radius-md: 0.75rem;
   --radius-sm: 0.5rem;
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 2px 8px #173b2e12;
+  --shadow-md: 0 8px 24px #173b2e12;
+  --shadow-lg: 0 20px 48px #173b2e12;
   --transition: all 0.2s ease;
 }
 
 .container {
   min-height: 100vh;
-  background: var(--color-bg-gradient);
+  background: var(--dash-black);
   font-family: var(--dash-font-ui, 'Plus Jakarta Sans', system-ui, sans-serif);
   color: var(--color-text);
 }
@@ -32,79 +29,9 @@
   padding: 2rem 1rem;
 }
 
-/* ----- Tabs ----- */
-.tabNav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-bottom: 2rem;
-  padding: 0.65rem;
-  background: rgba(14, 14, 18, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  overflow-x: auto;
-  scrollbar-width: none;
-  align-items: center;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-}
-
-.tabNav::-webkit-scrollbar {
-  display: none;
-}
-
-.tab {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.65rem 1.1rem;
-  font-weight: 600;
-  font-size: 0.875rem;
-  color: var(--color-text-light);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: var(--transition);
-  white-space: nowrap;
-  min-width: fit-content;
-}
-
-.tab:hover {
-  color: var(--dash-gold-bright, #e8c547);
-  background: rgba(212, 175, 55, 0.08);
-  border-color: rgba(212, 175, 55, 0.15);
-}
-
-.tabActive,
-.tabActive:hover {
-  color: var(--dash-black, #030303);
-  background: linear-gradient(165deg, var(--dash-gold-bright, #e8c547) 0%, var(--dash-gold, #d4af37) 100%);
-  border-color: rgba(255, 240, 200, 0.35);
-  box-shadow: 0 4px 20px rgba(212, 175, 55, 0.25);
-}
-
-.tabIcon {
-  width: 1.125rem;
-  height: 1.125rem;
-}
-
-.tabLabel {
-  font-weight: 600;
-}
-
-.tabContent {
-  background: var(--color-card);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  box-shadow: var(--shadow-md);
-  border: 1px solid var(--color-border);
-}
-
 /* ----- Section title ----- */
 .sectionTitle {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: var(--dash-font-ui);
   font-size: 1.65rem;
   font-weight: 600;
   color: var(--color-text);
@@ -117,21 +44,10 @@
   letter-spacing: 0.02em;
 }
 
-.sectionTitle::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 72px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--dash-gold, #d4af37), rgba(212, 175, 55, 0.15));
-  border-radius: 2px;
-}
-
 .sectionTitle svg {
   width: 1.5rem;
   height: 1.5rem;
-  color: var(--dash-gold, #d4af37);
+  color: var(--dash-gold, #216350);
 }
 
 /* ----- Grids ----- */
@@ -168,7 +84,7 @@
 
 /* ----- Stat tiles (reports / accounting / overview) ----- */
 .statTile {
-  background: linear-gradient(165deg, var(--dash-elevated2, #181816) 0%, var(--dash-elevated, #121210) 100%);
+  background: linear-gradient(165deg, var(--dash-elevated2, #181816) 0%, var(--dash-elevated, #fff) 100%);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 1.1rem 1.25rem;
@@ -197,7 +113,7 @@
   font-size: 1.5rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, #fff8e7 0%, var(--dash-gold-bright, #e8c547) 50%, var(--dash-gold, #d4af37) 100%);
+  background: linear-gradient(180deg, #1f342f 0%, var(--dash-gold-bright, #216350) 50%, var(--dash-gold, #216350) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -207,7 +123,7 @@
   font-size: 1.5rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: #86efac;
+  color: #16663f;
 }
 
 .statTileValueMuted {
@@ -221,7 +137,7 @@
   font-size: 1.5rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: #93c5fd;
+  color: #285c91;
 }
 
 .flexBetween {
@@ -238,7 +154,7 @@
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1rem;
   margin-bottom: 1.5rem;
-  background: linear-gradient(165deg, #161512 0%, #121210 100%);
+  background: var(--dash-surface);
   padding: 1.1rem 1.25rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
@@ -260,21 +176,21 @@
   width: 100%;
   padding: 0.55rem 0.75rem;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(212, 175, 55, 0.2);
-  background: #0a0a0c;
+  border: 1px solid rgba(33, 99, 80, 0.2);
+  background: #f3f7f4;
   color: var(--color-text);
   font-size: 0.875rem;
 }
 
 .filterBar input[type="date"] {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 .filterBar input:focus,
 .filterBar select:focus {
   outline: none;
-  border-color: var(--dash-gold, #d4af37);
-  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.1);
+  border-color: var(--dash-gold, #216350);
+  box-shadow: 0 0 0 2px rgba(33, 99, 80, 0.1);
 }
 
 .filterBarActions {
@@ -287,12 +203,12 @@
 }
 
 .titleIconSuccess {
-  color: var(--dash-success, #86efac);
+  color: var(--dash-success, #16663f);
   flex-shrink: 0;
 }
 
 .titleIconDanger {
-  color: var(--dash-danger, #f87171);
+  color: var(--dash-danger, #a42839);
   flex-shrink: 0;
 }
 
@@ -314,8 +230,8 @@
 
 .gridItem:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-  border-color: rgba(212, 175, 55, 0.35);
+  box-shadow: 0 12px 32px #173b2e12;
+  border-color: rgba(33, 99, 80, 0.35);
 }
 
 .tableEmptySubtle {
@@ -330,7 +246,7 @@
   right: 0.5rem;
   padding: 0.35rem 0.55rem;
   z-index: 2;
-  background: rgba(14, 14, 18, 0.92);
+  background: var(--dash-elevated2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-sm);
@@ -338,7 +254,7 @@
 }
 
 .roomCardEditBtn:hover {
-  border-color: rgba(212, 175, 55, 0.35);
+  border-color: rgba(33, 99, 80, 0.35);
 }
 
 .gridItem::after {
@@ -348,7 +264,7 @@
   right: 1rem;
   font-family: 'Material Icons', sans-serif;
   font-size: 1.6rem;
-  color: rgba(212, 175, 55, 0.12);
+  color: rgba(33, 99, 80, 0.12);
   pointer-events: none;
 }
 
@@ -384,20 +300,20 @@
 }
 
 .statusAvailable {
-  background: rgba(22, 101, 52, 0.35);
-  color: #bbf7d0;
+  background: #e1f2e8;
+  color: #16663f;
   border: 1px solid rgba(74, 222, 128, 0.35);
 }
 
 .statusOccupied {
-  background: rgba(127, 29, 29, 0.35);
-  color: #fecaca;
+  background: #fbe9ec;
+  color: #a42839;
   border: 1px solid rgba(248, 113, 113, 0.35);
 }
 
 .statusMaintenance {
-  background: rgba(120, 53, 15, 0.4);
-  color: #fde68a;
+  background: #fbefd9;
+  color: #8a520e;
   border: 1px solid rgba(251, 191, 36, 0.35);
 }
 
@@ -423,7 +339,7 @@
   margin-top: auto;
   font-size: 1.2rem;
   font-weight: 700;
-  color: var(--dash-gold-bright, #e8c547);
+  color: var(--dash-gold-bright, #216350);
   text-align: right;
   display: flex;
   align-items: center;
@@ -450,7 +366,7 @@
 
 .bookingTableCard:hover {
   box-shadow: var(--shadow-md);
-  border-color: rgba(212, 175, 55, 0.3);
+  border-color: rgba(33, 99, 80, 0.3);
 }
 
 .bookingTableCard .header {
@@ -477,16 +393,16 @@
 }
 
 .bookingTableCard th {
-  background: rgba(212, 175, 55, 0.08);
+  background: rgba(33, 99, 80, 0.08);
   font-weight: 600;
-  color: var(--dash-gold-bright, #e8c547);
+  color: var(--dash-gold-bright, #216350);
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
 .bookingTableCard tr:hover {
-  background: rgba(212, 175, 55, 0.04);
+  background: rgba(33, 99, 80, 0.04);
 }
 
 .bookingTableCard .editBtn,
@@ -500,13 +416,13 @@
 }
 
 .bookingTableCard .editBtn {
-  color: var(--dash-gold-bright, #e8c547);
+  color: var(--dash-gold-bright, #216350);
 }
 .bookingTableCard .editBtn:hover {
-  background: rgba(212, 175, 55, 0.12);
+  background: rgba(33, 99, 80, 0.12);
 }
 .bookingTableCard .deleteBtn {
-  color: #f87171;
+  color: #a42839;
 }
 .bookingTableCard .deleteBtn:hover {
   background: rgba(248, 113, 113, 0.12);
@@ -526,7 +442,7 @@
 }
 
 .checkinoutCard:hover {
-  border-color: rgba(212, 175, 55, 0.28);
+  border-color: rgba(33, 99, 80, 0.28);
 }
 
 .checkinoutHeader {
@@ -542,7 +458,7 @@
 .checkinoutHeader svg {
   width: 22px;
   height: 22px;
-  color: var(--dash-gold, #d4af37);
+  color: var(--dash-gold, #216350);
 }
 
 .checkinList {
@@ -560,10 +476,10 @@
 }
 
 .checkinItem.checkin {
-  border-color: #4ade80;
+  border-color: #1b7749;
 }
 .checkinItem.checkout {
-  border-color: #f87171;
+  border-color: #a42839;
 }
 
 .checkinItem strong {
@@ -582,7 +498,7 @@
   position: fixed;
   inset: 0;
   /* Avoid backdrop-filter — prevents Chromium issues with <input type="date"> popovers and focus */
-  background: rgba(0, 0, 0, 0.82);
+  background: #102d2970;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -591,20 +507,20 @@
 }
 
 .modal {
-  background: linear-gradient(180deg, #161512 0%, #0e0e10 100%);
-  border: 1px solid var(--dash-border-strong, rgba(212, 175, 55, 0.38));
+  background: var(--dash-surface);
+  border: 1px solid var(--dash-border-strong, rgba(33, 99, 80, 0.38));
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   width: 90%;
   max-width: 500px;
-  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(212, 175, 55, 0.06) inset;
+  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(33, 99, 80, 0.06) inset;
   color: var(--color-text);
 }
 
 .modal input[type="date"],
 .modalFormStack input[type="date"],
 .modalBodyPad input[type="date"] {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 .modalWide {
@@ -644,7 +560,7 @@
   margin: 0;
   padding: 1rem;
   border-radius: var(--radius-md);
-  background: rgba(8, 8, 10, 0.85);
+  background: var(--dash-elevated2);
   border: 1px solid var(--color-border);
   color: var(--color-text);
   font-size: 0.8125rem;
@@ -720,7 +636,7 @@
 }
 
 .modalErrorText {
-  color: var(--dash-danger, #f87171);
+  color: var(--dash-danger, #a42839);
   margin-bottom: 1rem;
   font-size: 0.9375rem;
 }
@@ -777,7 +693,7 @@
 }
 
 .invoicePanel {
-  background: linear-gradient(165deg, rgba(26, 26, 34, 0.9) 0%, rgba(14, 14, 18, 0.95) 100%);
+  background: var(--dash-elevated2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 1rem 1.1rem;
@@ -816,7 +732,7 @@
 }
 
 .invoiceKvStrong {
-  color: var(--dash-gold-bright, #e8c547);
+  color: var(--dash-gold-bright, #216350);
   font-weight: 700;
 }
 
@@ -833,7 +749,7 @@
 }
 
 .invoiceTableShell {
-  background: rgba(8, 8, 10, 0.65);
+  background: var(--dash-elevated2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 1rem;
@@ -867,7 +783,7 @@
   padding: 0.75rem;
   font-size: 0.875rem;
   color: var(--color-text);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(33, 99, 80, 0.05);
 }
 
 .invTdCenter {
@@ -883,7 +799,7 @@
 }
 
 .invTfootRow {
-  border-top: 2px solid rgba(212, 175, 55, 0.45);
+  border-top: 2px solid rgba(33, 99, 80, 0.45);
 }
 
 .invTfootLabel {
@@ -899,11 +815,11 @@
   text-align: right;
   font-size: 1.2rem;
   font-weight: 700;
-  color: var(--dash-gold-bright, #e8c547);
+  color: var(--dash-gold-bright, #216350);
 }
 
 .actionBtnDanger {
-  color: var(--dash-danger, #f87171);
+  color: var(--dash-danger, #a42839);
 }
 
 .badgeSpacer {
@@ -920,7 +836,7 @@
   left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--dash-text-dim, rgba(244, 241, 234, 0.38));
+  color: var(--dash-text-dim, var(--dash-text-muted));
   pointer-events: none;
 }
 
@@ -930,14 +846,14 @@
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   font-size: 0.875rem;
-  background: rgba(8, 8, 10, 0.75);
+  background: var(--dash-elevated2);
   color: var(--color-text);
 }
 
 .searchField:focus {
   outline: none;
-  border-color: var(--dash-gold, #d4af37);
-  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.12);
+  border-color: var(--dash-gold, #216350);
+  box-shadow: 0 0 0 2px rgba(33, 99, 80, 0.12);
 }
 
 .rowActions {
@@ -983,7 +899,7 @@
 }
 
 .reqStar {
-  color: var(--dash-danger, #f87171);
+  color: var(--dash-danger, #a42839);
 }
 
 .textMutedHint {
@@ -1002,7 +918,7 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
   font-size: 0.875rem;
-  background: #0a0a0c;
+  background: #f3f7f4;
   color: var(--color-text);
   resize: vertical;
   min-height: 5rem;
@@ -1011,8 +927,8 @@
 
 .textareaDark:focus {
   outline: none;
-  border-color: var(--dash-gold, #d4af37);
-  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.12);
+  border-color: var(--dash-gold, #216350);
+  box-shadow: 0 0 0 2px rgba(33, 99, 80, 0.12);
 }
 
 .mbLg {
@@ -1053,7 +969,7 @@
   font-size: 1.5rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--dash-danger, #f87171);
+  color: var(--dash-danger, #a42839);
 }
 
 .checkinSplitGrid {
@@ -1101,7 +1017,7 @@
   align-items: center;
   margin-bottom: 1.5rem;
   padding: 1rem 1.15rem;
-  background: linear-gradient(165deg, rgba(26, 26, 34, 0.55) 0%, rgba(14, 14, 18, 0.85) 100%);
+  background: linear-gradient(165deg, var(--dash-elevated2) 0%, var(--dash-elevated2) 100%);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
 }
@@ -1131,21 +1047,21 @@
   font-size: 0.8125rem;
   font-weight: 600;
   border: 1px solid var(--color-border);
-  background: rgba(8, 8, 10, 0.5);
+  background: var(--dash-elevated2);
   color: var(--color-text-light);
   cursor: pointer;
   transition: var(--transition);
 }
 
-.pillBtn:hover {
-  border-color: rgba(212, 175, 55, 0.35);
+.pillBtn:hover:not(.pillBtnActive) {
+  border-color: rgba(33, 99, 80, 0.35);
   color: var(--color-text);
 }
 
 .pillBtnActive {
-  color: var(--dash-black, #08080a);
-  background: linear-gradient(165deg, var(--dash-gold-bright, #e8c547) 0%, var(--dash-gold, #d4af37) 100%);
-  border-color: rgba(255, 240, 200, 0.35);
+  color: var(--dash-on-accent);
+  background: var(--dash-gold);
+  border-color: rgba(33, 99, 80, 0.35);
 }
 
 .pillCount {
@@ -1153,13 +1069,13 @@
   font-weight: 700;
   padding: 0.1rem 0.4rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(33, 99, 80, 0.06);
   color: var(--color-text-light);
 }
 
 .pillBtnActive .pillCount {
-  color: rgba(8, 8, 10, 0.75);
-  background: rgba(0, 0, 0, 0.12);
+  color: var(--dash-on-accent);
+  background: #ffffff24;
 }
 
 .statTileCenter {
@@ -1216,8 +1132,8 @@
   padding: 0.45rem 0.85rem;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(34, 197, 94, 0.45);
-  background: rgba(22, 163, 74, 0.4);
-  color: #bbf7d0;
+  background: #e1f2e8;
+  color: #16663f;
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -1228,15 +1144,15 @@
 }
 
 .btnSuccess:hover {
-  background: rgba(22, 163, 74, 0.55);
+  background: #e1f2e8;
 }
 
 .btnDangerSolid {
   padding: 0.45rem 0.85rem;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(248, 113, 113, 0.45);
-  background: rgba(185, 28, 28, 0.55);
-  color: #fecaca;
+  background: #fbe9ec;
+  color: #a42839;
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -1246,7 +1162,7 @@
 }
 
 .btnDangerSolid:hover {
-  background: rgba(185, 28, 28, 0.72);
+  background: #fbe9ec;
 }
 
 .gridForm2 {
@@ -1267,9 +1183,9 @@
   border-radius: 999px;
   font-size: 0.7rem;
   font-weight: 600;
-  background: rgba(212, 175, 55, 0.12);
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  color: var(--dash-gold-bright, #e8c547);
+  background: rgba(33, 99, 80, 0.12);
+  border: 1px solid rgba(33, 99, 80, 0.28);
+  color: var(--dash-gold-bright, #216350);
 }
 
 .amenityMore {
@@ -1316,7 +1232,7 @@
   max-width: 28rem;
   margin: 2rem auto;
   background: var(--dash-elevated, #131318);
-  border: 1px solid var(--dash-border-gold, rgba(212, 175, 55, 0.22));
+  border: 1px solid var(--dash-border-gold, rgba(33, 99, 80, 0.22));
   border-radius: var(--dash-radius-lg, 1rem);
   color: var(--dash-text, #f4f1ea);
   display: flex;
@@ -1337,9 +1253,9 @@
 /* ----- Management: add-employee button ----- */
 .addEmployeeButton {
   margin-left: auto;
-  background: linear-gradient(165deg, var(--dash-gold-bright, #e8c547) 0%, var(--dash-gold, #d4af37) 100%);
-  color: var(--dash-black, #030303);
-  border: 1px solid rgba(255, 240, 200, 0.35);
+  background: var(--dash-gold);
+  color: var(--dash-on-accent);
+  border: 1px solid rgba(33, 99, 80, 0.35);
   border-radius: var(--radius-md);
   padding: 0.55rem 1.1rem;
   font-weight: 700;
@@ -1347,20 +1263,20 @@
   letter-spacing: 0.04em;
   cursor: pointer;
   transition: var(--transition);
-  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.2);
+  box-shadow: 0 4px 16px rgba(33, 99, 80, 0.2);
 }
 
 .addEmployeeButton:hover {
   filter: brightness(1.08);
-  box-shadow: 0 6px 22px rgba(212, 175, 55, 0.35);
+  box-shadow: 0 6px 22px rgba(33, 99, 80, 0.35);
 }
 
 /* ----- Manager dashboard helpers ----- */
 .dataError {
-  color: #fecaca;
+  color: #a42839;
   margin-bottom: 0.75rem;
   padding: 0.65rem 0.85rem;
-  background: rgba(127, 29, 29, 0.35);
+  background: #fbe9ec;
   border: 1px solid rgba(248, 113, 113, 0.25);
   border-radius: var(--radius-md);
   font-size: 0.875rem;
@@ -1418,28 +1334,28 @@
   font-size: 1.2rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: #86efac;
+  color: #16663f;
 }
 
 .miniStatValueGold {
   font-size: 1.2rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--dash-gold-bright, #e8c547);
+  color: var(--dash-gold-bright, #216350);
 }
 
 .miniStatValueBlue {
   font-size: 1.2rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: #93c5fd;
+  color: #285c91;
 }
 
 .miniStatValuePurple {
   font-size: 1.2rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: #c4b5fd;
+  color: #59478e;
 }
 
 .staffSummaryRow {
@@ -1468,8 +1384,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(212, 175, 55, 0.12);
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  background: rgba(33, 99, 80, 0.12);
+  border: 1px solid rgba(33, 99, 80, 0.2);
 }
 
 .staffSummaryIconAlt {
@@ -1507,10 +1423,10 @@
   display: flex;
   align-items: center;
   margin-bottom: 1rem;
-  border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+  border-bottom: 2px solid rgba(33, 99, 80, 0.45);
   padding-bottom: 0.5rem;
   font-weight: 600;
-  color: var(--dash-gold-bright, #e8c547);
+  color: var(--dash-gold-bright, #216350);
 }
 
 .staffSearch {
@@ -1527,8 +1443,8 @@
 
 .staffSearch:focus {
   outline: none;
-  border-color: var(--dash-gold, #d4af37);
-  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.15);
+  border-color: var(--dash-gold, #216350);
+  box-shadow: 0 0 0 2px rgba(33, 99, 80, 0.15);
 }
 
 .staffSelect {
@@ -1543,7 +1459,7 @@
 
 .staffSelect:focus {
   outline: none;
-  border-color: var(--dash-gold, #d4af37);
+  border-color: var(--dash-gold, #216350);
 }
 
 .employeeRow {
@@ -1574,11 +1490,11 @@
 }
 
 .btnStaffEdit {
-  background: rgba(212, 175, 55, 0.2);
-  color: var(--dash-gold-bright, #e8c547);
+  background: rgba(33, 99, 80, 0.2);
+  color: var(--dash-gold-bright, #216350);
   padding: 0.45rem 0.75rem;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  border: 1px solid rgba(33, 99, 80, 0.35);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -1586,12 +1502,12 @@
 }
 
 .btnStaffEdit:hover {
-  background: rgba(212, 175, 55, 0.3);
+  background: rgba(33, 99, 80, 0.3);
 }
 
 .btnStaffDelete {
-  background: rgba(127, 29, 29, 0.35);
-  color: #fecaca;
+  background: #fbe9ec;
+  color: #a42839;
   padding: 0.45rem 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(248, 113, 113, 0.3);
@@ -1601,7 +1517,7 @@
 }
 
 .btnStaffDelete:hover {
-  background: rgba(127, 29, 29, 0.5);
+  background: #fbe9ec;
 }
 
 .modalHeaderBar {
@@ -1632,7 +1548,7 @@
 }
 
 .modalCloseBtn:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(33, 99, 80, 0.06);
   color: var(--color-text);
 }
 
@@ -1661,14 +1577,14 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
   font-size: 0.875rem;
-  background: #0a0a0c;
+  background: #f3f7f4;
   color: var(--color-text);
 }
 
 .formInputDark:focus {
   outline: none;
-  border-color: var(--dash-gold, #d4af37);
-  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.12);
+  border-color: var(--dash-gold, #216350);
+  box-shadow: 0 0 0 2px rgba(33, 99, 80, 0.12);
 }
 
 .modalFooterBar {
@@ -1692,16 +1608,16 @@
 }
 
 .btnModalCancel:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(33, 99, 80, 0.05);
   color: var(--color-text);
 }
 
 .btnModalPrimary {
   padding: 0.5rem 1.1rem;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(255, 240, 200, 0.25);
-  background: linear-gradient(165deg, var(--dash-gold-bright, #e8c547) 0%, var(--dash-gold, #d4af37) 100%);
-  color: var(--dash-black, #030303);
+  border: 1px solid rgba(33, 99, 80, 0.25);
+  background: var(--dash-gold);
+  color: var(--dash-on-accent);
   font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
@@ -1712,7 +1628,7 @@
 }
 
 .staffPageTitle {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: var(--dash-font-ui);
   font-size: 1.5rem;
   font-weight: 600;
   color: var(--color-text);
@@ -1736,21 +1652,6 @@
   .content {
     padding: 1.5rem 0.75rem;
   }
-  .tabNav {
-    gap: 0.4rem;
-    padding: 0.5rem;
-  }
-  .tab {
-    padding: 0.55rem 0.85rem;
-    font-size: 0.8125rem;
-  }
-  .tabLabel {
-    display: none;
-  }
-  .tabIcon {
-    width: 1.2rem;
-    height: 1.2rem;
-  }
   .tabContent,
   .directContent {
     padding: 1.25rem;
@@ -1763,9 +1664,6 @@
   .sectionTitle {
     font-size: 1.35rem;
     margin-bottom: 1.25rem;
-  }
-  .sectionTitle::after {
-    width: 56px;
   }
   .gridCheckInOut {
     grid-template-columns: 1fr;
@@ -1792,9 +1690,119 @@
   }
 }
 
-@media (max-width: 480px) {
-  .tab {
-    padding: 0.5rem 0.65rem;
-    border-radius: var(--radius-sm);
+/* Shared workspace layout */
+.container {
+  display: grid;
+  grid-template: "sidebar header" auto "sidebar main" 1fr / 14rem minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.content {
+  grid-area: main;
+  width: 100%;
+  min-width: 0;
+  max-width: 100rem;
+  padding: clamp(1rem, 3.6vw, 3.3rem);
+}
+
+.sectionTitle {
+  margin: 0 0 1rem;
+  padding: 0;
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.tabContent {
+  min-width: 0;
+}
+
+.grid {
+  gap: 1rem;
+}
+
+.statTile,
+.dashboardPanel,
+.gridItem {
+  background: var(--dash-surface);
+  box-shadow: none;
+}
+
+@media (max-width: 960px) {
+  .container {
+    grid-template-columns: 12rem minmax(0, 1fr);
   }
+}
+
+@media (max-width: 760px) {
+  .container {
+    grid-template: "sidebar" auto "header" auto "main" 1fr / minmax(0, 1fr);
+  }
+
+  .content {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .gridRooms,
+  .grid4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+.pageActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
+
+.occupancySummary {
+  min-width: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.occupancyMeter {
+  display: block;
+  width: 100%;
+  height: 1rem;
+  accent-color: var(--dash-gold);
+}
+
+.occupancyMeter::-webkit-meter-bar {
+  border: 0;
+  background: var(--dash-accent-soft);
+}
+
+.occupancyMeter::-webkit-meter-optimum-value {
+  background: var(--dash-gold);
+}
+
+@media (max-width: 760px) {
+  .bookingFilterBar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .pillBtn {
+    min-height: 2.75rem;
+  }
+}
+.roomIssueDialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(29rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius-lg);
+  background: var(--dash-surface);
+  color: var(--dash-text);
+}
+
+.roomIssueDialog::backdrop {
+  background: #102d2970;
 }

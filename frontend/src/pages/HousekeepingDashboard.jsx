@@ -1,13 +1,14 @@
 // src/pages/HousekeepingDashboard.jsx
 
 import React, { useEffect, useState } from 'react';
-import { Users, Wrench, Eye, Brush, CheckCircle } from 'lucide-react';
+import { Users, Eye, Brush, CheckCircle, RefreshCw } from 'lucide-react';
 import NavBar from '../components/NavBar';
 import styles from '../styles/Dashboard.module.css';
 import badgeStyles from '../styles/Badge.module.css';
 import buttonStyles from '../styles/Button.module.css';
 import { roomService } from '../services/roomService';
-import maintenanceService from '../services/maintenanceService';
+import ReportRoomIssue from '../components/ReportRoomIssue';
+import RoomTypeImage from '../components/RoomTypeImage';
 import { asArray } from '../utils/apiNormalize';
 
 const HousekeepingDashboard = ({ onLogout }) => {
@@ -21,10 +22,6 @@ const HousekeepingDashboard = ({ onLogout }) => {
   const [cleaningRooms, setCleaningRooms] = useState([]);
   const [allRooms, setAllRooms] = useState([]);
   const [selectedRoom, setSelectedRoom] = useState(null);
-  const [showReportModal, setShowReportModal] = useState(false);
-  const [showStatusModal, setShowStatusModal] = useState(false);
-  const [reportText, setReportText] = useState('');
-  const [newStatus, setNewStatus] = useState('');
   const [loading, setLoading] = useState(true);
   const [activeView, setActiveView] = useState('cleaning');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -115,20 +112,6 @@ const HousekeepingDashboard = ({ onLogout }) => {
     await handleUpdateStatus(room, 'available');
   };
 
-  const handleOpenStatusModal = (room) => {
-    setSelectedRoom(room);
-    setNewStatus(room.status || '');
-    setShowStatusModal(true);
-  };
-
-  const handleConfirmStatusUpdate = async () => {
-    if (!selectedRoom || !newStatus) return;
-    await handleUpdateStatus(selectedRoom, newStatus);
-    setShowStatusModal(false);
-    setSelectedRoom(null);
-    setNewStatus('');
-  };
-
   const getStatusLabel = (status) => {
     const labels = {
       'available': 'Ready',
@@ -140,28 +123,6 @@ const HousekeepingDashboard = ({ onLogout }) => {
     return labels[status] || status;
   };
 
-  const handleSubmitReport = async () => {
-    if (!selectedRoom || !reportText.trim()) {
-      alert('Please describe the issue.');
-      return;
-    }
-    try {
-      await maintenanceService.reportIssue({
-        roomId: selectedRoom._id || selectedRoom.roomId || selectedRoom.id,
-        description: reportText.trim(),
-        priority: 'medium',
-      });
-      alert('Maintenance report sent. The room has been set to maintenance.');
-      setReportText('');
-      setShowReportModal(false);
-      setSelectedRoom(null);
-      await fetchData();
-    } catch (err) {
-      console.error(err);
-      alert('Could not send maintenance report.');
-    }
-  };
-
   const roomsToShow = activeView === 'cleaning' ? cleaningRooms : allRooms;
   const filteredRoomsToShow = roomsToShow.filter((room) => {
     if (statusFilter === 'all') return true;
@@ -171,17 +132,17 @@ const HousekeepingDashboard = ({ onLogout }) => {
 
   return (
     <div className={styles.container}>
-      <NavBar title="Housekeeping Dashboard" icon={Users} onLogout={onLogout} />
+      <NavBar title="Housekeeping" icon={Users} onLogout={onLogout} />
 
-      <div className={styles.content}>
+      <main className={styles.content} id="workspace-content" tabIndex={-1}>
         <h2 className={styles.sectionTitle}>Room status overview</h2>
         <div className={styles.grid}>
           {[
-            { label: 'Needs cleaning', count: stats.dirty, color: '#ef4444' },
-            { label: 'Cleaning', count: stats.cleaning, color: '#f97316' },
-            { label: 'Ready', count: stats.ready, color: '#22c55e' },
-            { label: 'Maintenance', count: stats.maintenance, color: '#eab308' },
-            { label: 'Occupied', count: stats.occupied, color: '#3b82f6' },
+            { label: 'Needs cleaning', count: stats.dirty, color: 'var(--dash-danger)' },
+            { label: 'Cleaning', count: stats.cleaning, color: 'var(--dash-warning)' },
+            { label: 'Ready', count: stats.ready, color: 'var(--dash-success)' },
+            { label: 'Maintenance', count: stats.maintenance, color: '#875312' },
+            { label: 'Occupied', count: stats.occupied, color: '#285c91' },
           ].map((item, i) => (
             <div key={i} className={`${styles.statTile} ${styles.statTileCenter}`}>
               <h3 className={`${styles.statTileLabel} ${styles.statTileLabelPlain}`}>
@@ -219,7 +180,8 @@ const HousekeepingDashboard = ({ onLogout }) => {
               onClick={fetchData}
               title="Refresh data"
             >
-              🔄
+              <RefreshCw size={16} aria-hidden="true" />
+              Refresh
             </button>
           </div>
         </div>
@@ -291,22 +253,13 @@ const HousekeepingDashboard = ({ onLogout }) => {
                       </button>
                     )}
 
-                    <button
-                      className={`${buttonStyles.base} ${buttonStyles.secondary} ${buttonStyles.md}`}
-                      onClick={() => handleOpenStatusModal(room)}
-                    >
-                      <CheckCircle size={16} /> Update status
-                    </button>
+                    {statusKey === 'available' && (
+                      <button type="button" className={`${buttonStyles.base} ${buttonStyles.secondary} ${buttonStyles.md}`} onClick={() => handleUpdateStatus(room, 'dirty')}>
+                        <Brush size={16} /> Request re-cleaning
+                      </button>
+                    )}
 
-                    <button
-                      className={`${buttonStyles.base} ${buttonStyles.secondary} ${buttonStyles.md}`}
-                      onClick={() => {
-                        setSelectedRoom(room);
-                        setShowReportModal(true);
-                      }}
-                    >
-                      <Wrench size={16} /> Report maintenance
-                    </button>
+                    <ReportRoomIssue room={room} onReported={fetchData} />
 
                     <button
                       className={`${buttonStyles.base} ${buttonStyles.secondary} ${buttonStyles.md}`}
@@ -320,93 +273,13 @@ const HousekeepingDashboard = ({ onLogout }) => {
             })}
           </div>
         )}
-      </div>
+      </main>
 
-      {showReportModal && selectedRoom && (
-        <div className={styles.modalOverlay} onClick={() => setShowReportModal(false)}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h2 className={styles.modalFormTitle}>Report issue — Room {selectedRoom.roomNumber || selectedRoom.number}</h2>
-            <textarea
-              className={`${styles.textareaDark} ${styles.mtMd}`}
-              placeholder="Describe the problem..."
-              value={reportText}
-              onChange={(e) => setReportText(e.target.value)}
-              rows={4}
-            />
-            <div className={styles.modalFooterBar}>
-              <button
-                className={`${buttonStyles.base} ${buttonStyles.secondary} ${buttonStyles.md}`}
-                onClick={() => {
-                  setShowReportModal(false);
-                  setReportText('');
-                  setSelectedRoom(null);
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                className={`${buttonStyles.base} ${buttonStyles.primary} ${buttonStyles.md}`}
-                onClick={handleSubmitReport}
-              >
-                Submit report
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showStatusModal && selectedRoom && (
-        <div className={styles.modalOverlay} onClick={() => setShowStatusModal(false)}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h2 className={styles.modalFormTitle}>Update status — Room {selectedRoom.roomNumber || selectedRoom.number}</h2>
-            <div className={`${styles.modalFormStack} ${styles.mtMd}`}>
-              <div>
-                <span className={styles.formLabel}>Current status: </span>
-                <strong>{getStatusLabel(selectedRoom.status)}</strong>
-              </div>
-              <div>
-                <label className={styles.formLabel} htmlFor="hk-new-status">
-                  New status <span className={styles.reqStar}>*</span>
-                </label>
-                <select
-                  id="hk-new-status"
-                  className={styles.formInputDark}
-                  value={newStatus}
-                  onChange={(e) => setNewStatus(e.target.value)}
-                >
-                  <option value="available">Ready</option>
-                  <option value="dirty">Needs cleaning</option>
-                  <option value="cleaning">Cleaning</option>
-                  <option value="maintenance">Maintenance</option>
-                </select>
-              </div>
-            </div>
-            <div className={styles.modalFooterBar}>
-              <button
-                className={`${buttonStyles.base} ${buttonStyles.secondary} ${buttonStyles.md}`}
-                onClick={() => {
-                  setShowStatusModal(false);
-                  setSelectedRoom(null);
-                  setNewStatus('');
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                className={`${buttonStyles.base} ${buttonStyles.primary} ${buttonStyles.md}`}
-                onClick={handleConfirmStatusUpdate}
-              >
-                Update
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {selectedRoom && !showReportModal && !showStatusModal && (
+      {selectedRoom && (
         <div className={styles.modalOverlay} onClick={() => setSelectedRoom(null)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
             <h2 className={styles.modalFormTitle}>Room {selectedRoom.roomNumber || selectedRoom.number}</h2>
+            <RoomTypeImage src={selectedRoom.roomType?.imageUrl} typeName={selectedRoom.roomType?.typeName} />
             <div className={`${styles.vStackMd} ${styles.mtMd}`}>
               <p>
                 <b>Floor:</b> {selectedRoom.floor || selectedRoom.floorNumber || '-'}
@@ -430,14 +303,6 @@ const HousekeepingDashboard = ({ onLogout }) => {
                 onClick={() => setSelectedRoom(null)}
               >
                 Close
-              </button>
-              <button
-                className={`${buttonStyles.base} ${buttonStyles.primary} ${buttonStyles.md}`}
-                onClick={() => {
-                  setShowStatusModal(true);
-                }}
-              >
-                Update status
               </button>
             </div>
           </div>

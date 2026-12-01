@@ -6,10 +6,10 @@ const withEnvScale = (value) => Math.round(value * multiplier);
 
 // Login rate limiter (brute-force protection)
 const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: withEnvScale(5),
+  windowMs: 15 * 1000,
+  max: 5,
   skipSuccessfulRequests: true,
-  message: 'Too many failed login attempts. Please try again in 15 minutes.',
+  message: { message: 'Too many failed login attempts. Please try again in 15 seconds.' },
   standardHeaders: true,
   legacyHeaders: false,
 });

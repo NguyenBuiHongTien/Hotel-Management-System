@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Plus, Edit, Trash2, Calendar, User, Bed, DollarSign, Filter, X } from 'lucide-react';
 import { useBookings } from '../../hooks/useBookings';
 import { guestService } from '../../services/guestService';
+import { groupGuestsByPhone } from '../../utils/guestGroups';
 import { asArray } from '../../utils/apiNormalize';
 import { roomService } from '../../services/roomService';
 import { roomTypeService } from '../../services/roomTypeService';
@@ -487,11 +488,21 @@ const BookingsTab = () => {
                           required
                         >
                           <option value="">— Choose from list —</option>
-                          {guests.map(guest => (
-                            <option key={guest._id} value={guest._id}>
-                              {guest.fullName} · {guest.phoneNumber}
-                            </option>
-                          ))}
+                          {groupGuestsByPhone(guests).map(({ key, phone, guests: profiles }) => {
+                            if (profiles.length === 1) {
+                              const [guest] = profiles;
+                              return <option key={guest._id} value={guest._id}>{guest.fullName} · {guest.phoneNumber}</option>;
+                            }
+                            return (
+                              <optgroup key={key} label={`${phone} · ${profiles.length} profiles`}>
+                                {profiles.map(guest => (
+                                  <option key={guest._id} value={guest._id}>
+                                    {guest.fullName} · {guest.customerId || guest._id.slice(-6)}
+                                  </option>
+                                ))}
+                              </optgroup>
+                            );
+                          })}
                         </select>
                       </div>
                     ) : (

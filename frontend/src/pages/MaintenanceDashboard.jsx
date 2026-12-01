@@ -70,7 +70,7 @@ const MaintenanceDashboard = ({ onLogout }) => {
   };
 
   const handleComplete = async (requestId) => {
-    if (!window.confirm('Mark maintenance complete? The room will be set to "Needs cleaning".')) {
+    if (!window.confirm('Mark maintenance complete? The room needs cleaning after all open requests are completed.')) {
       return;
     }
     try {
@@ -105,7 +105,7 @@ const MaintenanceDashboard = ({ onLogout }) => {
   return (
     <div className={styles.container}>
       <NavBar title="Maintenance" icon={Wrench} onLogout={onLogout} />
-      <div className={styles.content}>
+      <main className={styles.content} id="workspace-content" tabIndex={-1}>
         <div className={styles.flexBetween}>
           <h2 className={styles.sectionTitle}>Maintenance requests</h2>
           <button
@@ -178,7 +178,10 @@ const MaintenanceDashboard = ({ onLogout }) => {
                     )}
                   </div>
                   <div className={styles.taskCardActions}>
-                    {req.status !== 'completed' && req.status !== 'in_progress' && (
+                    {req.room?.status === 'occupied' && ['reported', 'in_progress'].includes(req.status) && (
+                      <span className={styles.panelMuted}>Waiting for check-out</span>
+                    )}
+                    {req.status === 'reported' && req.room?.status !== 'occupied' && (
                       <button
                         type="button"
                         className={`${buttonStyles.primary} ${buttonStyles.sm}`}
@@ -187,7 +190,7 @@ const MaintenanceDashboard = ({ onLogout }) => {
                         Assign to me
                       </button>
                     )}
-                    {req.status === 'in_progress' && (
+                    {req.status === 'in_progress' && req.room?.status !== 'occupied' && (
                       <button
                         type="button"
                         className={styles.btnSuccess}
@@ -270,7 +273,7 @@ const MaintenanceDashboard = ({ onLogout }) => {
             </div>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 };

@@ -15,6 +15,24 @@ const roomTypeSchema = new mongoose.Schema({
     description: { 
         type: String 
     },
+    imageUrl: {
+        type: String,
+        trim: true,
+        default: '',
+        maxlength: 2048,
+        validate: {
+            validator(value) {
+                if (value === '') return true;
+                try {
+                    const url = new URL(value);
+                    return url.protocol === 'https:' && !url.username && !url.password;
+                } catch {
+                    return false;
+                }
+            },
+            message: 'Room type image must use an HTTPS URL without embedded credentials'
+        }
+    },
     basePrice: { 
         type: Number, 
         required: true, 

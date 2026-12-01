@@ -15,9 +15,21 @@ const bookingSchema = new mongoose.Schema({
     createdBy: { 
         type: mongoose.Schema.Types.ObjectId, 
         ref: 'User', 
-        required: true 
+        required: function () { return this.source !== 'hotelbooking'; }
     },
-    checkInDate: { 
+    source: { type: String, enum: ['staff', 'hotelbooking'], default: 'staff' },
+    integrationClient: { type: String },
+    // No default: old online records must not be mistaken for corrected snapshots.
+    contactSnapshotVersion: { type: Number },
+    reference: { type: String },
+    note: { type: String, maxlength: 500, default: '' },
+    nightlyRate: { type: Number, min: 0 },
+    guestSnapshot: {
+        fullName: String,
+        phoneNumber: String,
+        email: String
+    },
+    checkInDate: {
         type: Date, 
         required: true 
     },

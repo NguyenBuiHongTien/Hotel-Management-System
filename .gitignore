@@ -9,6 +9,7 @@ node_modules/
 
 # testing
 /coverage
+.local/
 
 # production
 /build

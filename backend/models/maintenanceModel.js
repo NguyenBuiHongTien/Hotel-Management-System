@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const Room = require('./roomModel');
 
 const maintenanceSchema = new mongoose.Schema({
   room: {
@@ -52,14 +51,6 @@ maintenanceSchema.pre(/^find/, function(next) {
     path: 'reportedBy',
     select: 'name email'
   });
-  next();
-});
-
-// On create, set room status to maintenance
-maintenanceSchema.pre('save', async function (next) {
-  if (!this.isNew) return next();
-
-  await Room.findByIdAndUpdate(this.room, { status: 'maintenance' });
   next();
 });
 

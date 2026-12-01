@@ -15,14 +15,24 @@ if (!process.env.FRONTEND_URL) {
   process.exit(1);
 }
 
-connectDB();
+async function startServer() {
+  await connectDB();
 
-const app = createApp();
+  const app = createApp();
+  const PORT = process.env.PORT || 5000;
+  return app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+    if (process.env.NODE_ENV !== 'test') {
+      startBookingReminderScheduler();
+    }
+  });
+}
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-  if (process.env.NODE_ENV !== 'test') {
-    startBookingReminderScheduler();
-  }
-});
+if (require.main === module) {
+  startServer().catch((error) => {
+    console.error(`Failed to start server: ${error.message}`);
+    process.exit(1);
+  });
+}
+
+module.exports = startServer;

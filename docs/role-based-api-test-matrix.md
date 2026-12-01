@@ -31,9 +31,9 @@ Tai lieu nay giup test nhanh quyen truy cap theo vai tro cho cac endpoint chinh.
 | `GET /api/rooms` | 200 | 200 | 200 | 200 | 200 |
 | `POST /api/rooms` | 201 | 403 | 403 | 403 | 403 |
 | `PUT /api/rooms/:roomId` | 200 | 403 | 403 | 403 | 403 |
-| `PUT /api/rooms/:roomId/status` (`dirty/cleaning/maintenance`) | 403 | 200 | 403 | 200 | 200 |
-| `PUT /api/rooms/:roomId/status` (`available`) | 403 | 403 | 403 | 200 | 403 |
-| `PUT /api/rooms/:roomId/status` (`occupied`) | 403 | 403 | 403 | 403 | 403 |
+| `PUT /api/rooms/:roomId/status` (valid housekeeping transition) | 403 | 403 | 403 | 200 | 403 |
+| `PUT /api/rooms/:roomId/status` (invalid source status for a housekeeping action) | 403 | 403 | 403 | 409 | 403 |
+| `PUT /api/rooms/:roomId/status` (`occupied` or `maintenance`) | 403 | 403 | 403 | 403 | 403 |
 | `GET /api/rooms/available` | 403 | 200 | 403 | 403 | 403 |
 | `GET /api/rooms/cleaning` | 403 | 403 | 403 | 200 | 403 |
 | `GET /api/rooms/maintenance` | 403 | 200 | 403 | 403 | 200 |

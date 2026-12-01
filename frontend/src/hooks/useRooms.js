@@ -24,18 +24,5 @@ export const useRooms = () => {
     }
   };
 
-  const updateRoomStatus = async (id, status) => {
-    try {
-      const result = await roomService.updateRoomStatus(id, status);
-      if (result.success) {
-        await fetchRooms();
-      }
-      return result;
-    } catch (err) {
-      setError(err.message);
-      return { success: false, message: err.message };
-    }
-  };
-
-  return { rooms, isLoading, error, updateRoomStatus, refetch: fetchRooms };
+  return { rooms, isLoading, error, refetch: fetchRooms };
 };

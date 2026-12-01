@@ -1,4 +1,8 @@
 .badge {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--dash-elevated2);
+  color: var(--dash-text-muted);
   padding: 0.28rem 0.75rem;
   border-radius: 9999px;
   font-size: 0.7rem;
@@ -9,32 +13,32 @@
 }
 
 .info {
-  background: rgba(212, 175, 55, 0.15);
-  color: #e8c547;
-  border-color: rgba(212, 175, 55, 0.3);
+  background: rgba(33, 99, 80, 0.15);
+  color: #216350;
+  border-color: rgba(33, 99, 80, 0.3);
 }
 
 .success {
-  background: rgba(22, 101, 52, 0.35);
-  color: #bbf7d0;
+  background: #e1f2e8;
+  color: #16663f;
   border-color: rgba(74, 222, 128, 0.35);
 }
 
 .warning {
-  background: rgba(120, 53, 15, 0.4);
-  color: #fde68a;
+  background: #fbefd9;
+  color: #8a520e;
   border-color: rgba(251, 191, 36, 0.35);
 }
 
 .danger {
-  background: rgba(127, 29, 29, 0.45);
-  color: #fecaca;
+  background: #fbe9ec;
+  color: #a42839;
   border-color: rgba(248, 113, 113, 0.4);
 }
 
 .occupied {
-  background: rgba(127, 29, 29, 0.4);
-  color: #fecaca;
+  background: #fbe9ec;
+  color: #a42839;
   border: 1px solid rgba(248, 113, 113, 0.35);
   padding: 0.25rem 0.55rem;
   border-radius: 0.35rem;
@@ -44,8 +48,8 @@
 }
 
 .vacant {
-  background: rgba(22, 101, 52, 0.35);
-  color: #bbf7d0;
+  background: #e1f2e8;
+  color: #16663f;
   border: 1px solid rgba(74, 222, 128, 0.35);
   padding: 0.25rem 0.55rem;
   border-radius: 0.35rem;

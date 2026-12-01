@@ -1,0 +1,230 @@
+.panel {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius-lg);
+  background: var(--dash-surface);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.header h3 {
+  font-size: 1.15rem;
+}
+
+.header p,
+.partial,
+.message {
+  color: var(--dash-text-muted);
+}
+
+.header p,
+.partial {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.yearPicker {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.yearPicker button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: var(--dash-radius-sm);
+  background: var(--dash-accent-soft);
+  color: var(--dash-gold-bright);
+}
+
+.yearPicker button:hover:enabled {
+  background: var(--dash-border);
+}
+
+.yearPicker button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: repeat(var(--period-count, 4), minmax(0, 1fr));
+  list-style: none;
+  margin-top: 1.35rem;
+}
+
+.chartControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1rem;
+}
+
+.periodPicker {
+  display: inline-flex;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border-radius: var(--dash-radius-md);
+  background: var(--dash-elevated2);
+}
+
+.periodPicker button {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--dash-radius-sm);
+  background: transparent;
+  color: var(--dash-text);
+  font-weight: 650;
+}
+
+.periodPicker button[aria-pressed='true'] {
+  background: var(--dash-gold);
+  color: var(--dash-on-accent);
+}
+
+.compareControl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.compareControl input {
+  accent-color: var(--dash-gold);
+}
+
+.periodNote {
+  margin-top: 0.65rem;
+  color: var(--dash-text-muted);
+  font-size: 0.82rem;
+}
+
+.chartScroll {
+  overflow-x: auto;
+  padding: 0 0.15rem 0.45rem;
+  scrollbar-width: thin;
+}
+
+.monthlyChart {
+  min-width: 46rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1rem;
+  color: var(--dash-text-muted);
+  font-size: 0.85rem;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 0.15rem;
+  background: var(--dash-gold);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.2rem;
+  text-align: center;
+}
+
+.track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.2rem;
+  width: calc(100% + 0.4rem);
+  height: clamp(7rem, 18vw, 12rem);
+  border-bottom: 1px solid var(--dash-border-strong);
+  background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), var(--dash-border) calc(25% - 1px), var(--dash-border) 25%);
+}
+
+.bar {
+  width: min(32%, 3rem);
+  border-radius: 0.4rem 0.4rem 0 0;
+  background: var(--dash-gold);
+}
+
+.bar.previous,
+.legend i.previous {
+  background: #9cbeae;
+}
+
+.lineChart {
+  width: 100%;
+  height: clamp(13rem, 30vw, 19rem);
+  margin-block: 1rem;
+}
+
+.values {
+  font-size: 0.875rem;
+}
+
+.values summary {
+  color: var(--dash-gold-bright);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.values dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.values dl div {
+  padding: 0.5rem;
+  border-radius: var(--dash-radius-sm);
+  background: var(--dash-elevated2);
+}
+
+.values dd {
+  margin: 0.25rem 0 0;
+  font-weight: 650;
+}
+
+.quarter {
+  margin-top: 0.35rem;
+  font-weight: 700;
+}
+
+.value {
+  font-size: clamp(0.75rem, 1.6vw, 0.9rem);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.message {
+  display: grid;
+  min-height: 10rem;
+  place-items: center;
+  text-align: center;
+}

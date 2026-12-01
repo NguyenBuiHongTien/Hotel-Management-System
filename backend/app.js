@@ -93,6 +93,7 @@ function createApp() {
   app.use('/api', readLimiter);
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/integrations/hotel-booking', require('./routes/api/hotelBookingRoutes'));
   app.use('/api/employees', employeeRoutes);
   app.use('/api/bookings', bookingRoutes);
   app.use('/api/rooms', roomRoutes);
@@ -101,6 +102,7 @@ function createApp() {
   app.use('/api/invoices', invoiceRoutes);
   app.use('/api/maintenance', maintenanceRoutes);
   app.use('/api/reports', reportRoutes);
+  app.use('/api/reviews', require('./routes/api/reviewRoutes'));
   app.use('/api/dashboard', dashboardRoutes);
   app.use('/api', paymentRoutes);
   app.use('/api', checkinRoutes);

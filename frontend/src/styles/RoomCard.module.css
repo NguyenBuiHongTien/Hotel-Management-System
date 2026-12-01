@@ -1,9 +1,9 @@
 .roomCard {
-  background: linear-gradient(165deg, #161512 0%, #121210 100%);
+  background: var(--dash-surface);
   border-radius: 0.85rem;
   padding: 1.2rem;
-  border: 1px solid rgba(212, 175, 55, 0.2);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(33, 99, 80, 0.2);
+  box-shadow: 0 6px 20px #173b2e12;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   height: 100%;
   display: flex;
@@ -19,14 +19,14 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #e8c547, #d4af37, rgba(212, 175, 55, 0.2));
+  background: linear-gradient(90deg, #216350, #216350, rgba(33, 99, 80, 0.2));
   opacity: 0;
   transition: opacity 0.25s ease;
 }
 
 .roomCard:hover {
-  border-color: rgba(212, 175, 55, 0.4);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  border-color: rgba(33, 99, 80, 0.4);
+  box-shadow: 0 12px 32px #173b2e12;
   transform: translateY(-2px);
 }
 
@@ -44,7 +44,7 @@
 .roomName {
   font-weight: 700;
   font-size: 1.05rem;
-  color: #faf6ec;
+  color: #1f342f;
 }
 
 .statusPriceRow {
@@ -64,34 +64,34 @@
 }
 
 .statusAvailable {
-  background: rgba(22, 101, 52, 0.35);
-  color: #bbf7d0;
+  background: #e1f2e8;
+  color: #16663f;
   border: 1px solid rgba(74, 222, 128, 0.3);
 }
 
 .statusOccupied {
-  background: rgba(127, 29, 29, 0.35);
-  color: #fecaca;
+  background: #fbe9ec;
+  color: #a42839;
   border: 1px solid rgba(248, 113, 113, 0.3);
 }
 
 .statusCleaning {
-  background: rgba(120, 53, 15, 0.4);
-  color: #fde68a;
+  background: #fbefd9;
+  color: #8a520e;
   border: 1px solid rgba(251, 191, 36, 0.3);
 }
 
 .price {
   font-weight: 700;
   font-size: 0.95rem;
-  color: #e8c547;
+  color: #216350;
   text-align: right;
 }
 
 .roomInfo {
   flex-grow: 1;
   font-size: 0.82rem;
-  color: rgba(250, 246, 236, 0.55);
+  color: var(--dash-text-muted);
   margin-bottom: 0.85rem;
 }
 
@@ -111,8 +111,8 @@
 }
 
 .btnPrimary {
-  background: linear-gradient(165deg, #e8c547 0%, #d4af37 100%);
-  color: #030303;
+  background: linear-gradient(165deg, #216350 0%, #216350 100%);
+  color: #fff;
   border: none;
 }
 

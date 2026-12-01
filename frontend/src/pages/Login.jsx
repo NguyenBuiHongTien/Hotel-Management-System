@@ -5,18 +5,11 @@ import {
   Lock,
   Eye,
   EyeOff,
-  ShieldCheck,
-  LayoutDashboard,
-  Users,
+  ArrowRight,
+  Hotel,
 } from 'lucide-react';
 import { authService } from '../services/authService';
 import styles from '../styles/Login.module.css';
-
-const HTMonogram = ({ size = 'md' }) => (
-  <div className={size === 'lg' ? styles.logoLg : styles.logoSm} aria-hidden>
-    <span className={styles.logoHt}>HT</span>
-  </div>
-);
 
 const Login = ({ onLogin }) => {
   const [email, setEmail] = useState('');
@@ -49,114 +42,78 @@ const Login = ({ onLogin }) => {
 
   return (
     <div className={styles.page}>
-      <div className={styles.ambient} aria-hidden />
+      <aside className={styles.visual} aria-hidden="true">
+        <img src={import.meta.env.BASE_URL + 'hotel-lobby.png'} alt="" />
+      </aside>
+      <main className={styles.main}>
+        <div className={styles.card}>
+          <span className={styles.mark}><Hotel size={27} aria-hidden="true" /></span>
+          <header className={styles.cardHeader}>
+            <p className={styles.kicker}>HotelMaster</p>
+            <h1 className={styles.title}>Staff sign-in</h1>
+            <p className={styles.subtitle}>Use your work email to open your workspace.</p>
+          </header>
 
-      <div className={styles.shell}>
-        <aside className={styles.aside}>
-          <div className={styles.asideInner}>
-            <HTMonogram size="lg" />
-            <p className={styles.asideEyebrow}>Operations in sync</p>
-            <h2 className={styles.asideHeadline}>Centralized operations</h2>
-            <p className={styles.asideLead}>
-              Bookings, guests, invoices, and reports — one platform for the whole property.
-            </p>
-            <div className={styles.asideRule} aria-hidden />
-            <ul className={styles.asideFeatures}>
-              <li>
-                <ShieldCheck size={17} strokeWidth={1.5} aria-hidden />
-                <span>JWT & role-based access</span>
-              </li>
-              <li>
-                <LayoutDashboard size={17} strokeWidth={1.5} aria-hidden />
-                <span>Role-specific dashboards</span>
-              </li>
-              <li>
-                <Users size={17} strokeWidth={1.5} aria-hidden />
-                <span>Bookings, guests &amp; finance</span>
-              </li>
-            </ul>
-          </div>
-        </aside>
-
-        <main className={styles.main}>
-          <div className={styles.card}>
-            <header className={styles.cardHeader}>
-              <div className={styles.brandRow}>
-                <HTMonogram size="md" />
-                <div className={styles.brandText}>
-                  <p className={styles.kicker}>Staff sign-in</p>
-                  <h1 className={styles.title}>HotelMaster</h1>
-                </div>
+          <form onSubmit={handleSubmit} className={styles.form} noValidate>
+            {error && (
+              <div className={styles.error} role="alert">
+                {error}
               </div>
-              <p className={styles.subtitle}>
-                Enter your credentials to access the internal console.
-              </p>
-            </header>
+            )}
 
-            <form onSubmit={handleSubmit} className={styles.form} noValidate>
-              {error && (
-                <div className={styles.error} role="alert">
-                  {error}
-                </div>
-              )}
-
-              <div className={styles.field}>
-                <label htmlFor="login-email" className={styles.label}>
-                  Email
-                </label>
-                <div className={styles.inputWrapper}>
-                  <Mail className={styles.inputIcon} aria-hidden />
-                  <input
-                    id="login-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className={styles.input}
-                    placeholder="ten@hotel.com"
-                    required
-                    autoComplete="email"
-                  />
-                </div>
+            <div className={styles.field}>
+              <label htmlFor="login-email" className={styles.label}>
+                Email
+              </label>
+              <div className={styles.inputWrapper}>
+                <Mail className={styles.inputIcon} aria-hidden />
+                <input
+                  id="login-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className={styles.input}
+                  placeholder="ten@hotel.com"
+                  required
+                  autoComplete="email"
+                />
               </div>
+            </div>
 
-              <div className={styles.field}>
-                <label htmlFor="login-password" className={styles.label}>
-                  Password
-                </label>
-                <div className={styles.inputWrapper}>
-                  <Lock className={styles.inputIcon} aria-hidden />
-                  <input
-                    id="login-password"
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className={styles.input}
-                    placeholder="••••••••"
-                    required
-                    autoComplete="current-password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className={styles.eyeButton}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                </div>
+            <div className={styles.field}>
+              <label htmlFor="login-password" className={styles.label}>
+                Password
+              </label>
+              <div className={styles.inputWrapper}>
+                <Lock className={styles.inputIcon} aria-hidden />
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className={styles.input}
+                  placeholder="••••••••"
+                  required
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className={styles.eyeButton}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
               </div>
+            </div>
 
-              <button type="submit" className={styles.submit} disabled={isLoading}>
-                {isLoading ? 'Signing in…' : 'Sign in'}
-              </button>
-            </form>
-
-            <p className={styles.hint}>
-              Authorized staff only. After running <code>npm run seed:users</code>, use the demo accounts listed in the project <strong>README</strong> (password is not shown here for public repos).
-            </p>
-          </div>
-        </main>
-      </div>
+            <button type="submit" className={styles.submit} disabled={isLoading}>
+              {isLoading ? 'Signing in…' : 'Sign in'}
+              {!isLoading && <ArrowRight size={18} aria-hidden="true" />}
+            </button>
+          </form>
+        </div>
+      </main>
     </div>
   );
 };

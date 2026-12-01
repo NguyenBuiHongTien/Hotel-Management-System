@@ -1,23 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2 } from 'lucide-react';
 import { roomTypeService } from '../../services/roomTypeService';
+import RoomTypeImage from '../RoomTypeImage';
 import { asArray } from '../../utils/apiNormalize';
 import styles from '../../styles/Dashboard.module.css';
 import tableStyles from '../../styles/Table.module.css';
 import buttonStyles from '../../styles/Button.module.css';
+
+const emptyForm = { typeName: '', description: '', imageUrl: '', basePrice: '', capacity: '', amenities: [] };
 
 const RoomTypesTab = () => {
   const [roomTypes, setRoomTypes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingRoomTypeId, setEditingRoomTypeId] = useState(null);
-  const [formData, setFormData] = useState({
-    typeName: '',
-    description: '',
-    basePrice: '',
-    capacity: '',
-    amenities: []
-  });
+  const [formData, setFormData] = useState(emptyForm);
 
   useEffect(() => {
     loadRoomTypes();
@@ -41,6 +38,7 @@ const RoomTypesTab = () => {
     try {
       const payload = {
         ...formData,
+        imageUrl: formData.imageUrl.trim(),
         basePrice: Number(formData.basePrice),
         capacity: Number(formData.capacity),
         amenities: (formData.amenities || []).filter(a => a.trim() !== '')
@@ -54,7 +52,7 @@ const RoomTypesTab = () => {
         alert('Room type created!');
       }
       setShowModal(false);
-      setFormData({ typeName: '', description: '', basePrice: '', capacity: '', amenities: [] });
+      setFormData(emptyForm);
       setEditingRoomTypeId(null);
       loadRoomTypes();
     } catch (err) {
@@ -67,6 +65,7 @@ const RoomTypesTab = () => {
     setFormData({
       typeName: roomType.typeName || '',
       description: roomType.description || '',
+      imageUrl: roomType.imageUrl || '',
       basePrice: roomType.basePrice || '',
       capacity: roomType.capacity || '',
       amenities: roomType.amenities || []
@@ -112,7 +111,7 @@ const RoomTypesTab = () => {
           className={`${buttonStyles.primary} ${buttonStyles.md}`}
           onClick={() => {
             setEditingRoomTypeId(null);
-            setFormData({ typeName: '', description: '', basePrice: '', capacity: '', amenities: [] });
+            setFormData(emptyForm);
             setShowModal(true);
           }}
         >
@@ -141,7 +140,12 @@ const RoomTypesTab = () => {
             ) : (
               roomTypes.map(rt => (
                 <tr key={rt._id}>
-                  <td className={tableStyles.td}>{rt.typeName}</td>
+                  <td className={tableStyles.td}>
+                    <div className={styles.rowActions}>
+                      <RoomTypeImage src={rt.imageUrl} thumbnail />
+                      <strong>{rt.typeName}</strong>
+                    </div>
+                  </td>
                   <td className={tableStyles.td}>{rt.description || '—'}</td>
                   <td className={tableStyles.td}>₫{Number(rt.basePrice || 0).toLocaleString('en-US')}</td>
                   <td className={tableStyles.td}>{rt.capacity}</td>
@@ -214,6 +218,23 @@ const RoomTypesTab = () => {
                     rows={3}
                   />
                 </div>
+                <div>
+                  <label htmlFor="room-type-image-url" className={styles.formLabel}>Cover photo URL</label>
+                  <input
+                    id="room-type-image-url"
+                    type="url"
+                    pattern="https://.+"
+                    maxLength={2048}
+                    className={styles.formInputDark}
+                    value={formData.imageUrl}
+                    onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                    placeholder="https://example.com/room.jpg"
+                    aria-describedby="room-type-image-hint"
+                  />
+                  <p id="room-type-image-hint" className={styles.panelMuted}>
+                    Use a public HTTPS image link. Leave blank to remove the cover photo.
+                  </p>
+                </div>
                 <div className={styles.gridForm2}>
                   <div>
                     <label className={styles.formLabel}>
@@ -280,7 +301,7 @@ const RoomTypesTab = () => {
                   onClick={() => {
                     setShowModal(false);
                     setEditingRoomTypeId(null);
-                    setFormData({ typeName: '', description: '', basePrice: '', capacity: '', amenities: [] });
+                    setFormData(emptyForm);
                   }}
                 >
                   Cancel

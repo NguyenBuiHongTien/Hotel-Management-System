@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { FileText, Eye } from 'lucide-react';
 import { reportService } from '../../services/reportService';
@@ -9,6 +9,7 @@ import badgeStyles from '../../styles/Badge.module.css';
 import buttonStyles from '../../styles/Button.module.css';
 
 const normalizeReportList = (data) => asArray(data, 'reports');
+const MonthlyRevenue = lazy(() => import('./MonthlyRevenue'));
 
 const reportTypeLabel = (type) => {
   if (type === 'occupancy') return 'Occupancy';
@@ -129,6 +130,10 @@ const ReportsTab = () => {
           New report
         </button>
       </div>
+
+      <Suspense fallback={<p role="status">Loading revenue chart…</p>}>
+        <MonthlyRevenue />
+      </Suspense>
 
       {/* Stats */}
       <div className={`${styles.grid} ${styles.grid3} ${styles.mbLg}`}>

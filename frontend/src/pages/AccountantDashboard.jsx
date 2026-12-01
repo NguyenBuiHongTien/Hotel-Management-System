@@ -48,30 +48,17 @@ const AccountantDashboard = ({ onLogout }) => {
     inv => (inv.paymentStatus || '').toLowerCase() === 'pending'
   ).length;
 
+  const tabs = [
+    { id: 'invoices', label: 'Invoices', icon: FileText },
+    { id: 'transactions', label: 'Transactions', icon: History },
+    { id: 'reports', label: 'Reports', icon: TrendingUp },
+  ];
+
   return (
     <div className={styles.container}>
-      <NavBar title="Accounting" icon={DollarSign} onLogout={onLogout} />
-      <div className={styles.content}>
-        {/* Tabs */}
-        <div className={styles.tabNav}>
-          {[
-            { id: 'invoices', label: 'Invoices', icon: FileText },
-            { id: 'transactions', label: 'Transactions', icon: History },
-            { id: 'reports', label: 'Reports', icon: TrendingUp },
-          ].map(tab => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`${styles.tab} ${activeTab === tab.id ? styles.tabActive : ''}`}
-              >
-                <Icon size={18} className={styles.tabIcon} />
-                <span className={styles.tabLabel}>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+      <NavBar title="Accounting" icon={DollarSign} onLogout={onLogout} tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
+      <main className={styles.content} id="workspace-content" tabIndex={-1}>
+
 
         {/* Tab Content */}
         <div className={styles.tabContent}>
@@ -142,7 +129,7 @@ const AccountantDashboard = ({ onLogout }) => {
             <ReportsTab />
           )}
         </div>
-      </div>
+      </main>
 
       {/* Invoice Detail Modal */}
       {showInvoiceModal && selectedInvoiceId && (

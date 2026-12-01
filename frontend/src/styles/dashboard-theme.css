@@ -1,29 +1,31 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
-/* Global tokens — gold / black dashboard (aligned with login page) */
 :root {
-  --dash-font-ui: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  --dash-font-display: 'Cormorant Garamond', Georgia, serif;
-  --dash-black: #08080a;
-  --dash-surface: #0e0e12;
-  --dash-elevated: #131318;
-  --dash-elevated2: #1a1a22;
-  --dash-border: rgba(255, 255, 255, 0.08);
-  --dash-border-gold: rgba(212, 175, 55, 0.28);
-  --dash-border-strong: rgba(212, 175, 55, 0.42);
-  --dash-gold: #d4af37;
-  --dash-gold-bright: #e8c547;
-  --dash-gold-soft: #c9a227;
-  --dash-gold-muted: rgba(212, 175, 55, 0.55);
-  --dash-gold-glow: rgba(212, 175, 55, 0.14);
-  --dash-text: #f4f1ea;
-  --dash-text-muted: rgba(244, 241, 234, 0.6);
-  --dash-text-dim: rgba(244, 241, 234, 0.38);
-  --dash-danger: #f87171;
-  --dash-success: #86efac;
-  --dash-warning: #fcd34d;
+  --dash-font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --dash-font-display: var(--dash-font-ui);
+  --dash-black: #f3f6f3;
+  --dash-surface: #fff;
+  --dash-elevated: #fff;
+  --dash-elevated2: #eef3ef;
+  --dash-border: #dbe5df;
+  --dash-border-gold: #dbe5df;
+  --dash-border-strong: #b6ccc0;
+  --dash-gold: #216350;
+  --dash-gold-bright: #15513f;
+  --dash-gold-soft: #2b715c;
+  --dash-gold-muted: #507a6b;
+  --dash-gold-glow: #e2eee8;
+  --dash-accent-soft: #e4f0e9;
+  --dash-on-accent: #fff;
+  --dash-text: #1f342f;
+  --dash-text-muted: #536961;
+  --dash-text-dim: #5a7167;
+  --dash-danger: #a42839;
+  --dash-success: #16663f;
+  --dash-warning: #8a520e;
   --dash-radius-sm: 0.5rem;
   --dash-radius-md: 0.75rem;
   --dash-radius-lg: 1rem;
-  --dash-shadow-elevated: 0 18px 48px rgba(0, 0, 0, 0.55);
+  --dash-shadow-elevated: 0 18px 48px #142f2926;
 }
+
