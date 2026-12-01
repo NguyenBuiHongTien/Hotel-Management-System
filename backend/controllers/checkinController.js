@@ -2,6 +2,7 @@ const asyncHandler = require('express-async-handler');
 const Booking = require('../models/bookingModel');
 const Room = require('../models/roomModel');
 const Invoice = require('../models/invoiceModel');
+const Maintenance = require('../models/maintenanceModel');
 const mongoose = require('mongoose');
 const { sendCheckInEmail, sendCheckoutInvoiceEmail } = require('./notificationController');
 
@@ -111,7 +112,12 @@ const checkOut = asyncHandler(async (req, res) => {
       throw new Error(`Booking status is '${booking.status}'; check-out is not allowed`);
     }
 
-    await Room.findByIdAndUpdate(booking.room, { status: 'dirty' }).session(session);
+    const openMaintenance = await Maintenance.exists({
+      room: booking.room, status: { $in: ['reported', 'in_progress'] },
+    }).session(session);
+    await Room.findByIdAndUpdate(booking.room, {
+      status: openMaintenance ? 'maintenance' : 'dirty',
+    }).session(session);
 
     booking.status = 'checked_out';
 

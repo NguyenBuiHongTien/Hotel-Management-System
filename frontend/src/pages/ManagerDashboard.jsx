@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { UserCheck, Bed, Users, DollarSign, Calendar, X, FileText, Home, Settings } from 'lucide-react';
+import { UserCheck, Bed, Users, DollarSign, Calendar, X, FileText, Home, Settings, MessageSquare } from 'lucide-react';
 import NavBar from '../components/NavBar';
 import StatCard from '../components/StatCard';
 import styles from '../styles/Dashboard.module.css';
@@ -11,6 +11,8 @@ import { asArray } from '../utils/apiNormalize';
 import RoomsManagementTab from '../components/manager/RoomsManagementTab';
 import RoomTypesTab from '../components/manager/RoomTypesTab';
 import ReportsTab from '../components/manager/ReportsTab';
+import GuestReviews from '../components/GuestReviews';
+import RevenueOverview from '../components/manager/RevenueOverview';
 
 const ManagerDashboard = ({ onLogout }) => {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -173,37 +175,28 @@ const ManagerDashboard = ({ onLogout }) => {
     }
   };
 
+  const tabs = [
+    { id: 'dashboard', label: 'Overview', icon: Home },
+    { id: 'report', label: 'Reports', icon: FileText },
+    { id: 'reviews', label: 'Guest reviews', icon: MessageSquare },
+    { id: 'staff', label: 'Staff', icon: Users },
+    { id: 'rooms', label: 'Rooms', icon: Bed },
+    { id: 'roomtypes', label: 'Room types', icon: Settings },
+  ];
+  const occupancyRate = totalRooms ? Math.round(((occupiedRooms || 0) / totalRooms) * 100) : null;
+
   return (
     <div className={styles.container}>
-      <NavBar title="Management" icon={UserCheck} onLogout={onLogout} />
+      <NavBar title="Management" icon={UserCheck} onLogout={onLogout} tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <div className={styles.content}>
-        <div className={styles.tabNav}>
-          {[
-            { id: 'dashboard', label: 'Overview', icon: Home },
-            { id: 'report', label: 'Reports', icon: FileText },
-            { id: 'staff', label: 'Staff', icon: Users },
-            { id: 'rooms', label: 'Rooms', icon: Bed },
-            { id: 'roomtypes', label: 'Room types', icon: Settings },
-          ].map(tab => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`${styles.tab} ${activeTab === tab.id ? styles.tabActive : ''}`}
-              >
-                <Icon size={18} className={styles.tabIcon} />
-                <span className={styles.tabLabel}>{tab.label}</span>
-              </button>
-            );
-          })}
-          {activeTab === 'staff' && (
-            <button type="button" className={`${styles.addEmployeeButton} ${styles.mlAuto}`} onClick={openModal}>
+      <main className={styles.content} id="workspace-content" tabIndex={-1}>
+        {activeTab === 'staff' && (
+          <div className={styles.pageActions}>
+            <button type="button" className={styles.addEmployeeButton} onClick={openModal}>
               + Add employee
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         {activeTab === 'dashboard' && (
           <>
@@ -236,7 +229,7 @@ const ManagerDashboard = ({ onLogout }) => {
                   value={
                     loadingData
                       ? 'Loading...'
-                      : (totalRooms ? `${Math.round(((occupiedRooms || 0) / totalRooms) * 100)}%` : '—')
+                    : (occupancyRate == null ? '—' : `${occupancyRate}%`)
                   }
                   icon={Calendar}
                 />
@@ -244,6 +237,7 @@ const ManagerDashboard = ({ onLogout }) => {
               </div>
 
             <div className={`${styles.grid} ${styles.gridSingleStack}`}>
+              <RevenueOverview />
               <div className={styles.dashboardPanel}>
                 <h3 className={styles.dashboardPanelTitle}>Room status</h3>
                 <div className={styles.flexColGapLg}>
@@ -251,19 +245,16 @@ const ManagerDashboard = ({ onLogout }) => {
                     <p className={styles.emptyStaffHint}>Loading...</p>
                   ) : (
                     <div className={styles.miniStatGrid}>
-                      <div>
-                        <div className={styles.miniStatLabel}>Total rooms</div>
-                        <div className={styles.miniStatValue}>{totalRooms || 0}</div>
-                      </div>
-                      <div>
-                        <div className={styles.miniStatLabel}>Occupied</div>
-                        <div className={styles.miniStatValueGreen}>{occupiedRooms || 0}</div>
-                      </div>
-                      <div>
-                        <div className={styles.miniStatLabel}>Occupancy rate</div>
-                        <div className={styles.miniStatValueGold}>
-                          {totalRooms ? `${Math.round(((occupiedRooms || 0) / totalRooms) * 100)}%` : '0%'}
+                      <div className={styles.occupancySummary}>
+                        <div className={styles.flexBetween}>
+                          <span className={styles.miniStatLabel}>Occupied rooms</span>
+                          <strong>{occupiedRooms ?? '—'} / {totalRooms ?? '—'}</strong>
                         </div>
+                        {occupancyRate != null && (
+                          <meter className={styles.occupancyMeter} min={0} max={100} value={occupancyRate} aria-label="Room occupancy">
+                            {occupancyRate}%
+                          </meter>
+                        )}
                       </div>
                       <div>
                         <div className={styles.miniStatLabel}>Paid invoices</div>
@@ -280,6 +271,7 @@ const ManagerDashboard = ({ onLogout }) => {
         {activeTab === 'report' && (
           <ReportsTab />
         )}
+        {activeTab === 'reviews' && <GuestReviews canModerate />}
 
         {activeTab === 'rooms' && (
           <RoomsManagementTab />
@@ -503,7 +495,7 @@ const ManagerDashboard = ({ onLogout }) => {
             </div>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 };

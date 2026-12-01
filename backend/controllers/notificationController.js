@@ -1,3 +1,5 @@
+const { bookingContact } = require('../utils/bookingContact');
+const { reviewInvitation } = require('../utils/reviewInvitation');
 // Internal helpers to send email via Gmail API (OAuth2 + refresh token)
 const { google } = require('googleapis');
 const { escapeHtml } = require('../utils/escapeHtml');
@@ -199,7 +201,7 @@ exports.sendCheckInEmail = async (booking) => {
     { path: 'guest' },
     { path: 'room', populate: { path: 'roomType' } },
   ]);
-  const guest = booking.guest;
+  const guest = bookingContact(booking);
   if (!guest || !guest.email) {
     return { sent: false, reason: 'missing_guest_email' };
   }
@@ -260,7 +262,7 @@ exports.sendBookingConfirmation = async (booking) => {
     { path: 'room', populate: { path: 'roomType' } },
   ]);
 
-  const guest = booking.guest;
+  const guest = bookingContact(booking);
   if (!guest || !guest.email) {
     return { sent: false, reason: 'missing_guest_email' };
   }
@@ -335,14 +337,15 @@ const sendInvoiceMailWithType = async ({ invoice, mailType }) => {
   });
 
   const b = invoice.booking;
-  if (!b || !b.guest || !b.guest.email) {
+  const guest = bookingContact(b);
+  if (!b || !guest.email) {
     return { sent: false, reason: 'missing_guest_email' };
   }
 
-  const guest = b.guest;
   const roomLabel =
     b.room && b.room.roomNumber != null ? `Room ${b.room.roomNumber}` : '';
   const isPaymentSuccess = mailType === 'payment_success';
+  const reviewUrl = isPaymentSuccess ? null : reviewInvitation(b);
 
   const subject = isPaymentSuccess
     ? `Payment successful #${invoice.invoiceId}`
@@ -361,6 +364,7 @@ const sendInvoiceMailWithType = async ({ invoice, mailType }) => {
     b.checkOutDate ? `- Check-out: ${fmtDate(b.checkOutDate)}` : '',
     '',
     'Thank you for staying with us.',
+    reviewUrl ? `Review your stay: ${reviewUrl}` : '',
   ]
     .filter(Boolean)
     .join('\n');
@@ -384,6 +388,7 @@ const sendInvoiceMailWithType = async ({ invoice, mailType }) => {
       ],
       note: 'Thank you for staying with us.',
     })}
+    ${reviewUrl ? `<p><a href="${escapeHtml(reviewUrl)}">Review your stay</a></p>` : ''}
   `;
 
   const logContext = `invoiceId=${invoice.invoiceId} bookingId=${b._id}`;
@@ -417,7 +422,7 @@ exports.sendCheckInReminderEmail = async (booking) => {
     { path: 'room', populate: { path: 'roomType' } },
   ]);
 
-  const guest = booking.guest;
+  const guest = bookingContact(booking);
   if (!guest || !guest.email) {
     return { sent: false, reason: 'missing_guest_email' };
   }
@@ -470,7 +475,7 @@ exports.sendCheckOutReminderEmail = async (booking) => {
     { path: 'room', populate: { path: 'roomType' } },
   ]);
 
-  const guest = booking.guest;
+  const guest = bookingContact(booking);
   if (!guest || !guest.email) {
     return { sent: false, reason: 'missing_guest_email' };
   }

@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white">
+  <img alt="Node.js 20.19 or newer supported LTS" src="https://img.shields.io/badge/Node.js-20.19+-339933?logo=node.js&logoColor=white">
   <img alt="Express" src="https://img.shields.io/badge/Express-5.x-000000?logo=express&logoColor=white">
   <img alt="React" src="https://img.shields.io/badge/React-19.x-61DAFB?logo=react&logoColor=000">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8.x-646CFF?logo=vite&logoColor=white">
@@ -22,6 +22,7 @@
 - [Quick start (local)](#quick-start-local)
 - [Screenshots](#screenshots)
 - [Main features](#main-features)
+- [Room and booking workflow](#room-and-booking-workflow)
 - [Tech stack](#tech-stack)
 - [Repository layout](#repository-layout)
 - [Prerequisites](#prerequisites)
@@ -58,27 +59,33 @@ In many university SOA courses, **“service-oriented”** does not strictly mea
 
 ## Quick start (local)
 
-Minimal path to run the app on your machine (details in later sections):
+Start with a local MongoDB replica set. To run MongoDB in Docker, run this from the repository root:
 
 ```bash
-# 1) MongoDB running on localhost:27017 (or: docker compose up mongodb -d)
+docker compose up -d mongodb mongodb-init
+```
 
-# 2) Backend env
+In a terminal opened at the repository root:
+
+```bash
 cd backend
 cp .env.example .env          # Windows: Copy-Item .env.example .env
-# Edit JWT_SECRET (≥ 16 chars) if needed
+# Set JWT_SECRET and the replica-set connection URL in backend/.env
 
-npm install
-npm run seed:all              # users + room types + rooms
+npm ci
+npm run seed:demo             # optional, local demonstration data
 npm start                     # http://localhost:5000
+```
 
-# 3) Frontend (new terminal)
-cd ../frontend
-npm install
+In a second terminal opened at the repository root:
+
+```bash
+cd frontend
+npm ci
 npm run dev                   # http://localhost:5173
 ```
 
-Login (after seed): `receptionist@hotel.com` / `HotelDemo1` — see [Test accounts](#test-accounts-after-seeding-users).
+Login with a newly seeded account: `receptionist@hotel.com` / `HotelDemo1`. See [Test accounts](#test-accounts-after-seeding-users).
 
 Health check: `GET http://localhost:5000/api/health` → `{ "ok": true }`.
 
@@ -86,35 +93,101 @@ Health check: `GET http://localhost:5000/api/health` → `{ "ok": true }`.
 
 ## Screenshots
 
-Demo screens from a local run after `npm run seed:all` (see [Test accounts](#test-accounts-after-seeding-users)). Images live in [`docs/screenshots/`](docs/screenshots/).
+### Sign-in
 
-<p align="center">
-  <img src="docs/screenshots/login.png" alt="Login" width="420" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/receptionist-bookings.png" alt="Receptionist dashboard" width="420" />
-</p>
-<p align="center"><em>Login · Receptionist</em></p>
+#### Staff sign-in
 
-<p align="center">
-  <img src="docs/screenshots/manager-dashboard.png" alt="Manager dashboard" width="420" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/accountant-invoices.png" alt="Accountant dashboard" width="420" />
-</p>
-<p align="center"><em>Manager · Accountant</em></p>
+![Staff sign-in](docs/screenshots/login.png)
 
-<p align="center">
-  <img src="docs/screenshots/housekeeping-dashboard.png" alt="Housekeeping dashboard" width="420" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/maintenance-dashboard.png" alt="Maintenance dashboard" width="420" />
-</p>
-<p align="center"><em>Housekeeping · Maintenance</em></p>
+### Manager
 
-<p align="center">
-  <img src="docs/screenshots/forbidden.png" alt="Forbidden — wrong role" width="420" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/swagger-api-docs.png" alt="Swagger API docs" width="420" />
-</p>
-<p align="center"><em>Forbidden (wrong role) · Swagger <code>/api/docs</code></em></p>
+#### Revenue and occupancy overview
+
+![Revenue and occupancy overview](docs/screenshots/manager-dashboard.png)
+
+#### Monthly revenue trend and reports
+
+![Monthly revenue trend and reports](docs/screenshots/manager-report.png)
+
+#### Guest review moderation
+
+![Guest review moderation](docs/screenshots/manager-guest-reviews.png)
+
+#### Staff account management
+
+![Staff account management](docs/screenshots/manager-staff.png)
+
+#### Room inventory and status
+
+![Room inventory and status](docs/screenshots/manager-rooms.png)
+
+#### Room types, prices and cover photos
+
+![Room types, prices and cover photos](docs/screenshots/manager-room-types.png)
+
+### Receptionist
+
+#### Booking management
+
+![Booking management](docs/screenshots/receptionist-bookings.png)
+
+#### Room status and cover photos
+
+![Room status and cover photos](docs/screenshots/receptionist-rooms.png)
+
+#### Guest arrivals and check-in
+
+![Guest arrivals and check-in](docs/screenshots/receptionist-checkin.png)
+
+#### Guest departures and check-out
+
+![Guest departures and check-out](docs/screenshots/receptionist-checkout.png)
+
+#### Guest profiles grouped by phone number
+
+![Guest profiles grouped by phone number](docs/screenshots/receptionist-guest.png)
+
+#### Invoice list and payment status
+
+![Invoice list and payment status](docs/screenshots/receptionist-invoice.png)
+
+#### Payment recording and paid invoices
+
+![Payment recording and paid invoices](docs/screenshots/receptionist-payments.png)
+
+#### Guest reviews
+
+![Guest reviews](docs/screenshots/receptionist-reviews.png)
+
+### Accountant
+
+#### Invoice overview and recent invoices
+
+![Invoice overview and recent invoices](docs/screenshots/accountant-invoices.png)
+
+#### Payment transaction history
+
+![Payment transaction history](docs/screenshots/accountant-transactions.png)
+
+#### Monthly revenue trend and reports
+
+![Monthly revenue trend and reports](docs/screenshots/accountant-reports.png)
+
+### Housekeeping
+
+#### Rooms that need cleaning
+
+![Rooms that need cleaning](docs/screenshots/housekeeper-needcleaning.png)
+
+#### Cleaning in progress
+
+![Cleaning in progress](docs/screenshots/housekeeper-cleaning.png)
+
+### Maintenance
+
+#### Maintenance requests and rooms under repair
+
+![Maintenance requests and rooms under repair](docs/screenshots/maintenance.png)
 
 ---
 
@@ -127,7 +200,27 @@ Demo screens from a local run after `npm run seed:all` (see [Test accounts](#tes
 - Staff accounts (manager).
 - Maintenance requests and workflow status.
 - Role-specific dashboards (`/forbidden` for wrong role, `/not-found` for unknown routes when logged out).
-- Optional Gmail API for booking reminders.
+- Room-type cover photos configured by a manager with an HTTPS image URL.
+- Manager revenue breakdown by month, quarter or year, with optional prior-year comparison for months and quarters. Manager and accountant reports include a monthly revenue trend.
+- Post-checkout guest ratings and optional comments. Managers can hide or restore reviews. Receptionists can read visible reviews.
+- HotelBooking REST integration for the separate customer-facing application. It supports online inventory, availability by stay dates, bookings, cancellations and room reviews.
+- Optional Gmail API for booking, reminder and invoice emails. Checkout emails can include an expiring guest review link.
+
+### Responsibilities by role
+
+- **Manager** manages staff, rooms, room types and cover photos, monitors revenue and occupancy, creates reports, and moderates reviews.
+- **Receptionist** handles bookings, check-in and checkout, guest profiles, invoice viewing, payment recording, and room issue reporting.
+- **Accountant** reviews invoices and transactions, prints or downloads invoices, and creates revenue and occupancy reports.
+- **Housekeeper** starts and completes cleaning, requests re-cleaning, and reports room issues.
+- **Maintenance** accepts and completes maintenance requests and checks rooms awaiting repair.
+
+## Room and booking workflow
+
+- A confirmed booking reserves a room for its stay dates. The room keeps its operational status until a workflow changes it.
+- Check-in requires an `available` room and makes it `occupied`. Check-out makes it `dirty` or sends it to `maintenance` when an open maintenance request is waiting.
+- Housekeeping moves a room from `dirty` to `cleaning`, then to `available`. A re-cleaning request moves an `available` room back to `dirty`.
+- A reported issue places a vacant room in `maintenance`. For an occupied room, the issue is recorded and the room enters maintenance after checkout. Completing the last open request sends the room to `dirty`.
+- Cancelling a booking releases its reserved dates and leaves the room's operational status as it was. Online searches can offer published rooms in `available`, `dirty`, or `cleaning` when the dates do not overlap a confirmed or checked-in booking.
 
 ---
 
@@ -194,9 +287,9 @@ CK_SOA/
 
 ## Prerequisites
 
-- Node.js LTS (**18+** recommended; **CI uses Node 20**)
+- Node.js **20.19+ on 20.x**, **22.13+ on 22.x**, or **24+** for frontend build and tests. CI uses Node 20.
 - npm
-- **MongoDB** reachable at `mongodb://localhost:27017` for local dev (install locally, or start only the DB container: `docker compose up mongodb -d`)
+- **MongoDB replica set** for transactions used by booking, check-in, checkout and maintenance. Compose configures `rs0` via `docker compose up -d mongodb mongodb-init`.
 - Docker Desktop (optional, for full `dev` / `prod` profiles)
 
 ---
@@ -219,9 +312,10 @@ Windows (PowerShell): `Copy-Item .env.example .env`
 Example (comma-separated CORS origins for Vite `5173` and prod-style `3000`):
 
 ```env
-MONGODB_URL=mongodb://localhost:27017/hotel_management
+MONGODB_URL=mongodb://localhost:27017/hotel_management?directConnection=true
 JWT_SECRET=your_strong_secret_at_least_16_chars
 FRONTEND_URL=http://localhost:5173,http://localhost:3000
+REVIEW_FRONTEND_URL=
 PORT=5000
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
@@ -230,6 +324,8 @@ GMAIL_SENDER_EMAIL=
 ```
 
 Optional booking reminder variables — see `backend/.env.example`.
+
+`REVIEW_FRONTEND_URL` sets the frontend origin used in checkout review invitations. With no value, the server uses the first origin in `FRONTEND_URL`. The chosen frontend must serve `/review`. Invitations expire after 30 days and allow one review per checked-out booking.
 
 > **Security:** never commit `backend/.env` or root `.env` to GitHub.
 
@@ -255,7 +351,7 @@ cp .env.example .env
 
 Windows (PowerShell): `Copy-Item .env.example .env`
 
-The **`dev`** profile also mounts **`backend/.env`** into `backend-dev`. Use the **same `JWT_SECRET`** in root `.env` and `backend/.env` so the container starts correctly.
+The **`dev`** profile bind-mounts `backend/` into `backend-dev`. Compose supplies `JWT_SECRET` from the root `.env`. Host-side backend commands read `backend/.env`.
 
 ---
 
@@ -263,25 +359,25 @@ The **`dev`** profile also mounts **`backend/.env`** into `backend-dev`. Use the
 
 ### Before you start
 
-1. **MongoDB** is running (`mongodb://localhost:27017/hotel_management`).
+1. **MongoDB** is running (`mongodb://localhost:27017/hotel_management?directConnection=true`).
 2. **`backend/.env`** exists (see [Environment configuration](#environment-configuration)).
-3. (Recommended) **`npm run seed:all`** in `backend/` before first login.
+3. (Recommended) **`npm run seed:demo`** in `backend/` before first login on a fresh local database.
 
 ### Step 1: Install dependencies
 
 ```bash
 cd backend
-npm install
+npm ci
 
 cd ../frontend
-npm install
+npm ci
 ```
 
 ### Step 2: Seed sample data (recommended)
 
 ```bash
 cd backend
-npm run seed:all
+npm run seed:demo
 ```
 
 ### Step 3: Run backend
@@ -314,7 +410,7 @@ From the project root:
 
 ```bash
 # MongoDB only (optional — if you seed/run backend on the host)
-docker compose up mongodb -d
+docker compose up mongodb mongodb-init -d
 
 # Production profile (Nginx + optimized images)
 docker compose --profile prod up -d --build
@@ -328,7 +424,40 @@ docker compose --profile dev up -d --build
 | `prod` | http://localhost:3000 | http://localhost:5000/api |
 | `dev` | http://localhost:5173 | http://localhost:5000/api |
 
-MongoDB: `mongodb://localhost:27017` — replica set `rs0`; fresh volumes run `mongo-init/rs-init.js`.
+Use one full profile at a time. Both backend services bind host port `5000`.
+
+MongoDB uses replica set `rs0`. The `mongodb-init` service runs
+`mongo-init/rs-init.js` for both fresh and existing volumes. It initializes only
+an uninitialized replica set and waits for a writable primary. MongoDB's health
+check also requires a writable primary; both backend profiles wait for this and
+successful initialization before starting. Existing data is preserved.
+
+For a backend running on the host, use
+`MONGODB_URL=mongodb://localhost:27017/hotel_management?directConnection=true`
+in `backend/.env`, because the replica set advertises the Docker hostname `mongodb`.
+
+After changing the backend or Compose configuration, apply it with:
+
+```bash
+docker compose --profile prod up -d --build
+```
+
+### Hybrid development (Docker backend + host Vite)
+
+For frontend development on Windows, start only the API and database services:
+
+```powershell
+# From the repository root
+$env:REVIEW_FRONTEND_URL = 'http://127.0.0.1:5174'
+docker compose --profile prod up -d --build mongodb mongodb-init backend
+
+cd frontend
+npm.cmd ci
+$env:VITE_API_URL = '/api'
+npm.cmd run dev -- --host 127.0.0.1 --port 5174 --strictPort
+```
+
+Open [the login page](http://127.0.0.1:5174/login). Vite forwards `/api` to the backend on port `5000`. Verify both services with `GET http://127.0.0.1:5174/api/health`. Docker Desktop shows the API and MongoDB containers. The frontend runs as a Node.js process on the host.
 
 ### Seed data with Docker
 
@@ -337,39 +466,29 @@ After MongoDB (and backend) are up, from your **host** (with `backend/.env` poin
 ```bash
 cd backend
 # MONGODB_URL in backend/.env should be:
-# mongodb://localhost:27017/hotel_management
-npm run seed:all
-```
-
-Or exec into the dev backend container:
-
-```bash
-docker exec -it hotel_backend_dev sh -c "npm run seed:all"
+# mongodb://localhost:27017/hotel_management?directConnection=true
+npm run seed:demo
 ```
 
 Stop all services:
 
 ```bash
-docker compose down
+docker compose --profile prod --profile dev down
 ```
 
 ---
 
 ## Sample data (seed)
 
-Seeds read **`backend/.env`** (`MONGODB_URL`). From `backend/`:
+Point `MONGODB_URL` at a local test database. From `backend/`:
 
 ```bash
-npm run seed:all
+npm run seed:demo
 ```
 
-Individual seeds (order matters: `rooms` needs `room-types`):
+This adds test accounts, rooms, bookings, invoices and maintenance fixtures. Existing records and passwords are preserved. See [Demo data](docs/demo-data.md) for the fixtures and the separate HotelBooking seed.
 
-```bash
-npm run seed:users
-npm run seed:room-types
-npm run seed:rooms
-```
+The legacy `seed:all`, `seed:users`, `seed:room-types` and `seed:rooms` scripts clear their target collections before inserting records. Use them only on disposable databases.
 
 ### Test accounts (after seeding users)
 
@@ -381,15 +500,17 @@ npm run seed:rooms
 | `housekeeper@hotel.com` | housekeeper |
 | `maintenance@hotel.com` | maintenance |
 
-**Password:** `HotelDemo1` (used for all seeded users).
+**Password for newly created demo accounts:** `HotelDemo1`.
 
 ---
 
 ## Main API
 
+See [the HotelBooking API contract](docs/hotel-booking-api.md) for authentication, online room publication, idempotency, reviews, examples and integration tests.
+
 **Base URL:** `http://localhost:5000/api` (paths below are relative to `/api`).
 
-Most routes require `Authorization: Bearer <token>`. **`POST /auth/login`** is public.
+Staff routes require `Authorization: Bearer <token>`. Login and health are public. Review submission requires a signed stay invitation in the request body. HotelBooking uses a separate integration key.
 
 | Area | Endpoints |
 | --- | --- |
@@ -397,7 +518,7 @@ Most routes require `Authorization: Bearer <token>`. **`POST /auth/login`** is p
 | **Auth** | `POST /auth/login`, `GET /auth/profile`, `POST /auth/logout` |
 | **Bookings** | `GET\|POST /bookings`, `GET\|PUT /bookings/:bookingId`, `POST /bookings/:bookingId/cancel`, `POST /bookings/:bookingId/invoice` |
 | **Check-in/out** | `POST /checkin`, `POST /checkout` (receptionist) |
-| **Rooms** | `GET\|POST /rooms`, `GET\|PUT\|DELETE /rooms/:roomId`, `PUT /rooms/:roomId/status`; helpers: `GET /rooms/available`, `/cleaning`, `/maintenance`, `/status/realtime` |
+| **Rooms** | `GET\|POST /rooms`, `GET\|PUT\|DELETE /rooms/:roomId`, `PUT /rooms/:roomId/status` (housekeeping transitions); helpers `GET /rooms/available`, `/rooms/cleaning`, `/rooms/maintenance`, `/rooms/status/realtime` |
 | **Room types** | `GET\|POST /room-types`, `GET\|PUT\|DELETE /room-types/:id` |
 | **Guests** | `GET\|POST /guests`, `GET\|PUT /guests/:guestId`, `DELETE /guests/:guestId` (delete: manager only) |
 | **Employees** | `GET\|POST /employees`, `GET\|PUT\|DELETE /employees/:id` (manager only) |
@@ -406,13 +527,14 @@ Most routes require `Authorization: Bearer <token>`. **`POST /auth/login`** is p
 | **Reports** | `GET /reports/revenue`, `GET /reports/occupancy`, `GET /reports/comprehensive/export`, `POST /reports/revenue/save`, `POST /reports/occupancy/save`, `GET /reports`, `GET /reports/:reportId` (manager, accountant) |
 | **Dashboard** | `GET /dashboard/revenue` (manager) |
 | **Maintenance** | `POST /maintenance/issues`, `GET /maintenance/requests`, `GET /maintenance/requests/:requestId`, `PUT /maintenance/:requestId`, `PUT /maintenance/:requestId/complete` |
+| **Guest reviews** | `POST /reviews/submit` (invitation), `GET /reviews` (manager and receptionist), `PATCH /reviews/:reviewId/visibility` (manager) |
 
-Import **`Postman_Collection.json`** for quick testing.
+Import [the Postman collection](Postman_Collection.json) for quick testing. See the [role-based API matrix](docs/role-based-api-test-matrix.md) for staff permissions.
 
 ### Swagger UI
 
 - **Dev / non-production:** `http://localhost:5000/api/docs`
-- **Production:** set `ENABLE_SWAGGER=true` (see root `.env.example`)
+- **Production:** pass `ENABLE_SWAGGER=true` to the backend process. For Docker, set it in a Compose override under `services.backend.environment`. The default production profile leaves Swagger disabled.
 - Spec: `backend/config/openapi.json`
 
 ---
@@ -426,7 +548,9 @@ Import **`Postman_Collection.json`** for quick testing.
 | `npm start` | Run API server |
 | `npm test` | Jest + Supertest |
 | `npm run lint` | ESLint |
-| `npm run seed:all` | Seed users, room types, rooms |
+| `npm run seed:demo` | Add local demo data while preserving existing records |
+| `npm run seed:all` | Reset users, room types and rooms in a disposable database |
+| `npm run test:hotel-booking` | Run HotelBooking integration tests against a test MongoDB replica set |
 | `npm run env:init` | Create `backend/.env` from `.env.example` if missing |
 | `npm run gmail:token` | Gmail OAuth refresh token helper |
 | `npm run check-role` | Inspect user role in DB |

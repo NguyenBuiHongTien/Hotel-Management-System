@@ -12,13 +12,25 @@
     }
   ],
   "tags": [
-    { "name": "Health", "description": "Liveness" },
-    { "name": "Auth", "description": "Authentication" }
+    {
+      "name": "Health",
+      "description": "Liveness"
+    },
+    {
+      "name": "Auth",
+      "description": "Authentication"
+    },
+    {
+      "name": "HotelBooking Integration",
+      "description": "Backend-to-backend API; see docs/hotel-booking-api.md"
+    }
   ],
   "paths": {
     "/api/health": {
       "get": {
-        "tags": ["Health"],
+        "tags": [
+          "Health"
+        ],
         "summary": "Health check",
         "responses": {
           "200": {
@@ -28,7 +40,10 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "ok": { "type": "boolean", "example": true }
+                    "ok": {
+                      "type": "boolean",
+                      "example": true
+                    }
                   }
                 }
               }
@@ -39,7 +54,9 @@
     },
     "/api/auth/login": {
       "post": {
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "summary": "Login",
         "requestBody": {
           "required": true,
@@ -47,10 +64,21 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["email", "password"],
+                "required": [
+                  "email",
+                  "password"
+                ],
                 "properties": {
-                  "email": { "type": "string", "format": "email", "example": "receptionist@hotel.com" },
-                  "password": { "type": "string", "format": "password", "example": "HotelDemo1" }
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "receptionist@hotel.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "HotelDemo1"
+                  }
                 }
               }
             }
@@ -64,18 +92,555 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "_id": { "type": "string" },
-                    "name": { "type": "string" },
-                    "email": { "type": "string" },
-                    "role": { "type": "string" },
-                    "token": { "type": "string" }
+                    "_id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string"
+                    },
+                    "token": {
+                      "type": "string"
+                    }
                   }
                 }
               }
             }
           },
-          "400": { "description": "Validation error" },
-          "401": { "description": "Invalid credentials" }
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Invalid credentials"
+          }
+        }
+      }
+    },
+    "/api/integrations/hotel-booking/rooms": {
+      "get": {
+        "tags": [
+          "HotelBooking Integration"
+        ],
+        "summary": "List published rooms (not a dated availability guarantee)",
+        "security": [
+          {
+            "HotelBookingKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rooms": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/IntegrationRoom"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid service key"
+          },
+          "404": {
+            "description": "Not found in integration scope"
+          },
+          "409": {
+            "description": "Booking conflict, idempotency mismatch or cancellation blocked"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Integration not configured"
+          }
+        }
+      }
+    },
+    "/api/integrations/hotel-booking/rooms/available": {
+      "get": {
+        "tags": [
+          "HotelBooking Integration"
+        ],
+        "summary": "Find published available rooms by stay and capacity",
+        "security": [
+          {
+            "HotelBookingKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rooms": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/IntegrationRoom"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid service key"
+          },
+          "404": {
+            "description": "Not found in integration scope"
+          },
+          "409": {
+            "description": "Booking conflict, idempotency mismatch or cancellation blocked"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Integration not configured"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "checkIn",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "checkOut",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "guests",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          }
+        ]
+      }
+    },
+    "/api/integrations/hotel-booking/bookings": {
+      "post": {
+        "tags": [
+          "HotelBooking Integration"
+        ],
+        "summary": "Create a booking; replay returns the original creation receipt",
+        "security": [
+          {
+            "HotelBookingKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Idempotency replay, original creation receipt (use GET for current status)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationBooking"
+                }
+              }
+            },
+            "headers": {
+              "Idempotency-Replayed": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationBooking"
+                }
+              }
+            },
+            "headers": {
+              "Idempotency-Replayed": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid service key"
+          },
+          "404": {
+            "description": "Not found in integration scope"
+          },
+          "409": {
+            "description": "Booking conflict, idempotency mismatch or cancellation blocked"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Integration not configured"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "roomId",
+                  "checkIn",
+                  "checkOut",
+                  "guests",
+                  "guestName",
+                  "phone"
+                ],
+                "properties": {
+                  "roomId": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9]{24}$"
+                  },
+                  "checkIn": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "checkOut": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "guests": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "guestName": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 25
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integrations/hotel-booking/bookings/{bookingId}": {
+      "get": {
+        "tags": [
+          "HotelBooking Integration"
+        ],
+        "summary": "Get latest status and online cancellation eligibility",
+        "security": [
+          {
+            "HotelBookingKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationBooking"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid service key"
+          },
+          "404": {
+            "description": "Not found in integration scope"
+          },
+          "409": {
+            "description": "Booking conflict, idempotency mismatch or cancellation blocked"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Integration not configured"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bookingId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/integrations/hotel-booking/bookings/{bookingId}/cancel": {
+      "post": {
+        "tags": [
+          "HotelBooking Integration"
+        ],
+        "summary": "Cancel own integration booking; already cancelled is successful",
+        "security": [
+          {
+            "HotelBookingKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationBooking"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid service key"
+          },
+          "404": {
+            "description": "Not found in integration scope"
+          },
+          "409": {
+            "description": "Booking conflict, idempotency mismatch or cancellation blocked"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Integration not configured"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bookingId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "HotelBookingKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "HOTEL_BOOKING_API_KEY (not a staff JWT). Backend use only."
+      }
+    },
+    "schemas": {
+      "IntegrationRoom": {
+        "type": "object",
+        "properties": {
+          "roomId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "roomNumber": {
+            "type": "string"
+          },
+          "roomType": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "description": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "integer"
+          },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nightlyRate": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "VND"
+            ]
+          },
+          "nights": {
+            "type": "integer"
+          },
+          "totalPrice": {
+            "type": "number"
+          }
+        }
+      },
+      "IntegrationBooking": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "roomId": {
+            "type": "string"
+          },
+          "roomName": {
+            "type": "string",
+            "nullable": true
+          },
+          "guestName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "checkIn": {
+            "type": "string",
+            "format": "date"
+          },
+          "checkOut": {
+            "type": "string",
+            "format": "date"
+          },
+          "guests": {
+            "type": "integer"
+          },
+          "nights": {
+            "type": "integer"
+          },
+          "nightlyRate": {
+            "type": "number",
+            "nullable": true
+          },
+          "totalPrice": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "VND"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "checked_in",
+              "checked_out",
+              "cancelled"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "canCancel": {
+            "type": "boolean"
+          },
+          "cancelReasonCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true
+          }
         }
       }
     }

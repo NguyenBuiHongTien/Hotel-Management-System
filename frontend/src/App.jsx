@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
+import StayReview from './pages/StayReview';
 import Forbidden from './pages/Forbidden';
 import NotFound from './pages/NotFound';
 import ReceptionistDashboard from './pages/ReceptionistDashboard';
@@ -27,6 +28,7 @@ function App() {
     <ErrorBoundary>
       <Router>
         <Routes>
+          <Route path="/review" element={<StayReview />} />
           <Route path="/forbidden" element={<Forbidden />} />
           <Route path="/not-found" element={<NotFound />} />
           <Route

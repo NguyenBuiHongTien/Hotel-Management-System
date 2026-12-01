@@ -1,9 +1,9 @@
 .container {
-  background: linear-gradient(165deg, #161512 0%, #121210 100%);
+  background: var(--dash-surface);
   border-radius: 1rem;
   padding: 1.5rem;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(212, 175, 55, 0.22);
+  box-shadow: 0 8px 28px #173b2e12;
+  border: 1px solid rgba(33, 99, 80, 0.22);
 }
 
 .header {
@@ -21,15 +21,15 @@
   gap: 0.5rem;
   font-size: 1.25rem;
   font-weight: 600;
-  color: #faf6ec;
+  color: #1f342f;
   margin: 0;
 }
 
 .tableWrapper {
   overflow-x: auto;
   border-radius: 0.75rem;
-  border: 1px solid rgba(212, 175, 55, 0.15);
-  background: #0a0a0c;
+  border: 1px solid rgba(33, 99, 80, 0.15);
+  background: #f3f7f4;
 }
 
 .table {
@@ -39,15 +39,15 @@
 }
 
 .table th {
-  background: linear-gradient(180deg, rgba(212, 175, 55, 0.14) 0%, rgba(212, 175, 55, 0.06) 100%);
-  color: #e8c547;
+  background: linear-gradient(180deg, rgba(33, 99, 80, 0.14) 0%, rgba(33, 99, 80, 0.06) 100%);
+  color: #216350;
   text-align: left;
   padding: 0.85rem 1rem;
   font-weight: 600;
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+  border-bottom: 1px solid rgba(33, 99, 80, 0.2);
 }
 
 .table th:first-child {
@@ -70,39 +70,39 @@
 }
 
 .row:hover {
-  background: rgba(212, 175, 55, 0.06);
+  background: rgba(33, 99, 80, 0.06);
 }
 
 .row td {
   padding: 0.95rem 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  color: rgba(250, 246, 236, 0.82);
+  border-bottom: 1px solid rgba(33, 99, 80, 0.06);
+  color: var(--dash-text-muted);
 }
 
 .id {
   font-family: ui-monospace, monospace;
   font-weight: 700;
-  color: #e8c547;
+  color: #216350;
 }
 
 .customer {
   font-weight: 600;
-  color: #faf6ec;
+  color: #1f342f;
 }
 
 .room {
-  color: #fcd34d;
+  color: #875312;
   font-weight: 500;
 }
 
 .date {
-  color: rgba(250, 246, 236, 0.45);
+  color: var(--dash-text-muted);
   font-size: 0.875rem;
 }
 
 .price {
   font-weight: 700;
-  color: #86efac;
+  color: #16663f;
 }
 
 .actions {
@@ -123,22 +123,22 @@
 }
 
 .editBtn {
-  background: rgba(212, 175, 55, 0.15);
-  color: #e8c547;
+  background: rgba(33, 99, 80, 0.15);
+  color: #216350;
 }
 
 .editBtn:hover {
-  background: rgba(212, 175, 55, 0.28);
+  background: rgba(33, 99, 80, 0.28);
   transform: scale(1.05);
 }
 
 .deleteBtn {
-  background: rgba(127, 29, 29, 0.35);
-  color: #fecaca;
+  background: #fbe9ec;
+  color: #a42839;
 }
 
 .deleteBtn:hover {
-  background: rgba(127, 29, 29, 0.5);
+  background: #fbe9ec;
   transform: scale(1.05);
 }
 
@@ -149,7 +149,7 @@
   right: 0;
   bottom: 0;
   /* Avoid backdrop-filter: on Chromium it can clip <input type="date"> popovers or break clicks */
-  background: rgba(0, 0, 0, 0.82);
+  background: #102d2970;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -158,19 +158,21 @@
 }
 
 .modal {
-  background: linear-gradient(180deg, #161512 0%, #0e0e10 100%);
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--dash-surface);
+  border: 1px solid rgba(33, 99, 80, 0.35);
   border-radius: 1rem;
   padding: 2rem;
   width: 90%;
   max-width: 500px;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 48px #173b2e12;
   animation: modalPop 0.3s ease;
-  color: #faf6ec;
+  color: #1f342f;
 }
 
 .modal input[type="date"] {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 .modalBooking {
@@ -201,7 +203,7 @@
 .bookingDateField label {
   display: block;
   font-weight: 600;
-  color: rgba(250, 246, 236, 0.65);
+  color: var(--dash-text-muted);
   margin-bottom: 0.45rem;
   font-size: 0.8125rem;
   letter-spacing: 0.04em;
@@ -210,7 +212,7 @@
 .bookingDatesHint {
   margin: 0;
   font-size: 0.8125rem;
-  color: rgba(250, 246, 236, 0.55);
+  color: var(--dash-text-muted);
 }
 
 .bookingGuestBlock {
@@ -220,8 +222,8 @@
   gap: 1rem;
   padding: 1rem 1.1rem;
   border-radius: 0.65rem;
-  border: 1px solid rgba(212, 175, 55, 0.18);
-  background: rgba(8, 8, 10, 0.45);
+  border: 1px solid rgba(33, 99, 80, 0.18);
+  background: var(--dash-elevated2);
 }
 
 .bookingGuestFields {
@@ -235,7 +237,7 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 @keyframes modalPop {
@@ -271,8 +273,7 @@
     font-size: 0.8125rem;
   }
 
-  .table th svg,
-  .table td svg {
+  .table th svg {
     display: none;
   }
 
@@ -299,31 +300,31 @@
 .tableContainer {
   overflow-x: auto;
   border-radius: 0.75rem;
-  border: 1px solid rgba(212, 175, 55, 0.15);
-  background: #0a0a0c;
+  border: 1px solid rgba(33, 99, 80, 0.15);
+  background: #f3f7f4;
 }
 
 .th {
-  background: linear-gradient(180deg, rgba(212, 175, 55, 0.14) 0%, rgba(212, 175, 55, 0.06) 100%);
-  color: #e8c547;
+  background: linear-gradient(180deg, rgba(33, 99, 80, 0.14) 0%, rgba(33, 99, 80, 0.06) 100%);
+  color: #216350;
   text-align: left;
   padding: 0.85rem 1rem;
   font-weight: 600;
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+  border-bottom: 1px solid rgba(33, 99, 80, 0.2);
 }
 
 .td {
   padding: 0.85rem 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  color: rgba(250, 246, 236, 0.85);
+  border-bottom: 1px solid rgba(33, 99, 80, 0.06);
+  color: var(--dash-text-muted);
   font-size: 0.9rem;
 }
 
 .table tbody tr:hover .td {
-  background: rgba(212, 175, 55, 0.04);
+  background: rgba(33, 99, 80, 0.04);
 }
 
 .actionBtn {
@@ -331,16 +332,16 @@
   font-size: 0.78rem;
   font-weight: 600;
   border-radius: 0.4rem;
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  background: rgba(212, 175, 55, 0.12);
-  color: #e8c547;
+  border: 1px solid rgba(33, 99, 80, 0.35);
+  background: rgba(33, 99, 80, 0.12);
+  color: #216350;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .actionBtn:hover {
-  background: rgba(212, 175, 55, 0.22);
-  border-color: rgba(212, 175, 55, 0.5);
+  background: rgba(33, 99, 80, 0.22);
+  border-color: rgba(33, 99, 80, 0.5);
 }
 
 .formContainer {
@@ -359,7 +360,7 @@
 .formGrid label {
   display: block;
   font-weight: 600;
-  color: rgba(250, 246, 236, 0.65);
+  color: var(--dash-text-muted);
   margin-bottom: 0.45rem;
   font-size: 0.8125rem;
   letter-spacing: 0.04em;
@@ -369,19 +370,19 @@
 .formGrid select {
   width: 100%;
   padding: 0.65rem 0.75rem;
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  border: 1px solid rgba(33, 99, 80, 0.2);
   border-radius: 0.5rem;
-  background: #0a0a0c;
+  background: #f3f7f4;
   font-size: 0.9rem;
-  color: #faf6ec;
+  color: #1f342f;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .formGrid input:focus,
 .formGrid select:focus {
   outline: none;
-  border-color: #d4af37;
-  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.12);
+  border-color: #216350;
+  box-shadow: 0 0 0 2px rgba(33, 99, 80, 0.12);
 }
 
 .formActions {
@@ -400,9 +401,9 @@
 }
 
 .formActions .primary {
-  background: linear-gradient(165deg, #e8c547 0%, #d4af37 100%);
-  color: #030303;
-  border: 1px solid rgba(255, 240, 200, 0.3);
+  background: linear-gradient(165deg, #216350 0%, #216350 100%);
+  color: #fff;
+  border: 1px solid rgba(33, 99, 80, 0.3);
 }
 
 .formActions .primary:hover {
@@ -411,11 +412,11 @@
 }
 
 .formActions .secondary {
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(250, 246, 236, 0.85);
-  border: 1px solid rgba(212, 175, 55, 0.15);
+  background: rgba(33, 99, 80, 0.06);
+  color: var(--dash-text-muted);
+  border: 1px solid rgba(33, 99, 80, 0.15);
 }
 
 .formActions .secondary:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(33, 99, 80, 0.1);
 }

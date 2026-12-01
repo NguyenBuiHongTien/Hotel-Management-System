@@ -34,7 +34,7 @@ router.get('/status/realtime', protect, authorize('receptionist', 'manager'), ge
 // Dynamic route must come after all static routes
 router.get('/:roomId', protect, getRoomById);
 
-router.put('/:roomId/status', protect, authorize('receptionist', 'housekeeper', 'maintenance'), updateRoomStatusRules, validate, updateRoomStatus);
+router.put('/:roomId/status', protect, authorize('housekeeper'), updateRoomStatusRules, validate, updateRoomStatus);
 
 router.post('/', protect, authorize('manager'), createRoomRules, validate, createRoom);
 router.put('/:roomId', protect, authorize('manager'), updateRoomRules, validate, updateRoomInfo);

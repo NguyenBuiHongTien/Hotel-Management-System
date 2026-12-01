@@ -1,4 +1,4 @@
-* {
+﻿* {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -21,6 +21,4 @@
     font-family: inherit;
   }
   
-  input, button, select {
-    outline: none;
-  }
+  :where(button, a, input, select, textarea):focus-visible { outline: 2px solid #438c75; outline-offset: 3px; }

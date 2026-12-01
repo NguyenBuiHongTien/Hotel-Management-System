@@ -21,6 +21,7 @@ const roomSchema = new mongoose.Schema({
         ref: 'RoomType',
         required: true
     },
+    isBookableOnline: { type: Boolean, default: false },
     bookingVersion: {
         type: Number,
         default: 0

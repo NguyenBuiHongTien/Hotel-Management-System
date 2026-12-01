@@ -1,83 +1,56 @@
-jest.mock('../models/roomModel', () => ({
-  findById: jest.fn(),
+﻿jest.mock('../models/roomModel', () => ({
+  findOneAndUpdate: jest.fn(),
+  exists: jest.fn(),
 }));
 
 const Room = require('../models/roomModel');
 const { updateRoomStatus } = require('../controllers/roomController');
 
-function createRes() {
-  return {
-    status: jest.fn().mockReturnThis(),
-    json: jest.fn(),
-  };
+async function run(role, status) {
+  const req = { params: { roomId: 'room-1' }, body: { status }, user: { role } };
+  const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+  const next = jest.fn();
+  await updateRoomStatus(req, res, next);
+  return { res, next };
 }
 
-function mockFindByIdWithRoom(room) {
-  Room.findById.mockReturnValue({
-    populate: jest.fn().mockResolvedValue(room),
-  });
-}
+describe('room status workflow', () => {
+  it.each(['receptionist', 'maintenance', 'manager', 'accountant'])(
+    'blocks direct changes from %s',
+    async (role) => {
+      const { res } = await run(role, 'cleaning');
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(Room.findOneAndUpdate).not.toHaveBeenCalled();
+    }
+  );
 
-describe('roomController.updateRoomStatus policy', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
-
-  it('rejects occupied updates from status endpoint', async () => {
-    const room = { _id: 'room-1', status: 'available', save: jest.fn() };
-    mockFindByIdWithRoom(room);
-
-    const req = {
-      params: { roomId: 'room-1' },
-      body: { status: 'occupied' },
-      user: { role: 'receptionist' },
-    };
-    const res = createRes();
-    const next = jest.fn();
-
-    await updateRoomStatus(req, res, next);
-
+  it.each(['occupied', 'maintenance'])('blocks direct transitions to %s', async (status) => {
+    const { res } = await run('housekeeper', status);
     expect(res.status).toHaveBeenCalledWith(403);
-    expect(room.save).not.toHaveBeenCalled();
-    expect(next).toHaveBeenCalled();
+    expect(Room.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
-  it('rejects available updates for non-housekeeper roles', async () => {
-    const room = { _id: 'room-2', status: 'cleaning', save: jest.fn() };
-    mockFindByIdWithRoom(room);
-
-    const req = {
-      params: { roomId: 'room-2' },
-      body: { status: 'available' },
-      user: { role: 'receptionist' },
-    };
-    const res = createRes();
-    const next = jest.fn();
-
-    await updateRoomStatus(req, res, next);
-
-    expect(res.status).toHaveBeenCalledWith(403);
-    expect(room.save).not.toHaveBeenCalled();
-    expect(next).toHaveBeenCalled();
-  });
-
-  it('allows available updates for housekeeper', async () => {
-    const room = { _id: 'room-3', status: 'cleaning', save: jest.fn().mockResolvedValue(undefined) };
-    mockFindByIdWithRoom(room);
-
-    const req = {
-      params: { roomId: 'room-3' },
-      body: { status: 'available' },
-      user: { role: 'housekeeper' },
-    };
-    const res = createRes();
-    const next = jest.fn();
-
-    await updateRoomStatus(req, res, next);
-
+  it.each([
+    ['available', 'dirty'],
+    ['dirty', 'cleaning'],
+    ['cleaning', 'available'],
+  ])('updates %s to %s only with a matching current status', async (from, to) => {
+    const room = { _id: 'room-1', status: to };
+    Room.findOneAndUpdate.mockReturnValue({ populate: jest.fn().mockResolvedValue(room) });
+    const { res, next } = await run('housekeeper', to);
+    expect(Room.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: 'room-1', status: from }, { $set: { status: to } }, { new: true }
+    );
     expect(next).not.toHaveBeenCalled();
-    expect(room.status).toBe('available');
-    expect(room.save).toHaveBeenCalled();
     expect(res.json).toHaveBeenCalledWith(room);
   });
+
+  it('rejects a skipped or stale transition for an existing room', async () => {
+    Room.findOneAndUpdate.mockReturnValue({ populate: jest.fn().mockResolvedValue(null) });
+    Room.exists.mockResolvedValue({ _id: 'room-1' });
+    const { res } = await run('housekeeper', 'available');
+    expect(res.status).toHaveBeenCalledWith(409);
+    expect(res.json).not.toHaveBeenCalled();
+  });
 });
+

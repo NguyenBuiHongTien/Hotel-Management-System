@@ -19,7 +19,7 @@ const getAllRooms = asyncHandler(async (req, res) => {
   if (floor) filter.floor = floor;
 
   const rooms = await Room.find(filter)
-    .populate('roomType', 'typeName basePrice capacity')
+    .populate('roomType', 'typeName basePrice capacity imageUrl')
     .sort('roomNumber');
   res.json(rooms);
 });
@@ -63,6 +63,7 @@ const createRoom = asyncHandler(async (req, res) => {
     roomType: roomTypeId,
     floor,
     status: 'available',
+    isBookableOnline: req.body.isBookableOnline === true,
   });
   const populated = await room.populate('roomType');
   res.status(201).json(populated);
@@ -100,6 +101,7 @@ const updateRoomInfo = asyncHandler(async (req, res) => {
     room.roomType = roomTypeId;
   }
   if (floor !== undefined) room.floor = floor;
+  if (req.body.isBookableOnline !== undefined) room.isBookableOnline = req.body.isBookableOnline;
 
   const updated = await room.save();
   const populated = await updated.populate('roomType');
@@ -137,7 +139,7 @@ const deleteRoom = asyncHandler(async (req, res) => {
 /**
  * @desc    Update room status (staff)
  * @route   PUT /api/rooms/:roomId/status
- * @access  Private (Receptionist, Housekeeper, Maintenance) — not manager for operational status
+ * @access  Private (Housekeeper)
  */
 const updateRoomStatus = asyncHandler(async (req, res) => {
   const { status } = req.body;
@@ -147,33 +149,25 @@ const updateRoomStatus = asyncHandler(async (req, res) => {
     throw new Error('Invalid status');
   }
 
-  const room = await Room.findById(req.params.roomId).populate('roomType');
+  const previousStatus = { cleaning: 'dirty', available: 'cleaning', dirty: 'available' }[status];
+  if (req.user?.role !== 'housekeeper' || !previousStatus) {
+    res.status(403);
+    throw new Error('Use the room workflow for this status change');
+  }
 
+  const room = await Room.findOneAndUpdate(
+    { _id: req.params.roomId, status: previousStatus },
+    { $set: { status } },
+    { new: true }
+  ).populate('roomType');
   if (!room) {
-    res.status(404);
-    throw new Error('Room not found');
+    if (!(await Room.exists({ _id: req.params.roomId }))) {
+      res.status(404);
+      throw new Error('Room not found');
+    }
+    res.status(409);
+    throw new Error('Room status no longer allows this action. Refresh the room and try again.');
   }
-
-  const role = (req.user?.role || '').toString().trim().toLowerCase();
-  const allowedForOps = ['dirty', 'cleaning', 'maintenance'];
-
-  if (status === 'occupied') {
-    res.status(403);
-    throw new Error('Occupied status can only be set via the check-in flow');
-  }
-
-  if (status === 'available' && role !== 'housekeeper') {
-    res.status(403);
-    throw new Error('Only housekeeping can set a room to available');
-  }
-
-  if (status !== 'available' && !allowedForOps.includes(status)) {
-    res.status(403);
-    throw new Error('You may only set operational statuses: dirty, cleaning, maintenance');
-  }
-
-  room.status = status;
-  await room.save();
   res.json(room);
 });
 

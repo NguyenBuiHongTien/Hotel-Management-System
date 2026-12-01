@@ -1,3 +1,5 @@
+import ReportRoomIssue from '../ReportRoomIssue';
+import RoomTypeImage from '../RoomTypeImage';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Plus, Edit, Trash2 } from 'lucide-react';
 import { roomService } from '../../services/roomService';
@@ -258,12 +260,18 @@ const RoomsManagementTab = () => {
             ) : (
               rooms.map((room) => (
                 <tr key={room._id}>
-                  <td className={tableStyles.td}>{room.roomNumber}</td>
+                  <td className={tableStyles.td}>
+                    <div className={styles.rowActions}>
+                      <RoomTypeImage src={room.roomType?.imageUrl} thumbnail />
+                      <strong>{room.roomNumber}</strong>
+                    </div>
+                  </td>
                   <td className={tableStyles.td}>{room.floor}</td>
                   <td className={tableStyles.td}>{room.roomType?.typeName || 'N/A'}</td>
                   <td className={tableStyles.td}>{getStatusLabel(room.status)}</td>
                   <td className={tableStyles.td}>
                     <div className={styles.rowActions}>
+                      <ReportRoomIssue room={room} onReported={loadRooms} />
                       <button
                         type="button"
                         className={tableStyles.actionBtn}

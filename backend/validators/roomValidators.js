@@ -1,6 +1,7 @@
 const { body } = require('express-validator');
 
 const createRoomRules = [
+  body('isBookableOnline').optional().custom(value => typeof value === 'boolean').withMessage('isBookableOnline must be a boolean'),
   body('roomNumber')
     .trim()
     .notEmpty().withMessage('Room number is required')
@@ -18,6 +19,7 @@ const createRoomRules = [
 ];
 
 const updateRoomRules = [
+  body('isBookableOnline').optional().custom(value => typeof value === 'boolean').withMessage('isBookableOnline must be a boolean'),
   body('roomNumber')
     .optional({ values: 'falsy' })
     .trim()

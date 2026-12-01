@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Home, Calendar, Bed, LogIn, Users, FileText, CreditCard } from 'lucide-react';
+import { Home, Calendar, Bed, LogIn, Users, FileText, CreditCard, MessageSquare } from 'lucide-react';
 import NavBar from '../components/NavBar';
+import GuestReviews from '../components/GuestReviews';
 import BookingsTab from '../components/receptionist/BookingsTab';
 import RoomsTab from '../components/receptionist/RoomsTab';
 import CheckInOutTab from '../components/receptionist/CheckInOutTab';
@@ -19,29 +20,15 @@ const ReceptionistDashboard = ({ onLogout }) => {
     { id: 'guests', label: 'Guests', icon: Users },
     { id: 'invoices', label: 'Invoices', icon: FileText },
     { id: 'payments', label: 'Payments', icon: CreditCard },
+    { id: 'reviews', label: 'Guest reviews', icon: MessageSquare },
   ];
 
   return (
     <div className={styles.container}>
-      <NavBar title="Front desk" icon={Home} onLogout={onLogout} />
+      <NavBar title="Front desk" icon={Home} onLogout={onLogout} tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
       
-      <div className={styles.content}>
-        {/* Tab navigation with icons */}
-        <div className={styles.tabNav}>
-          {tabs.map(tab => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`${styles.tab} ${activeTab === tab.id ? styles.tabActive : ''}`}
-              >
-                <Icon size={18} className={styles.tabIcon} />
-                <span className={styles.tabLabel}>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+      <main className={styles.content} id="workspace-content" tabIndex={-1}>
+
 
         {/* === TAB CONTENT === */}
         <div className={styles.tabContent}>
@@ -51,8 +38,9 @@ const ReceptionistDashboard = ({ onLogout }) => {
           {activeTab === 'guests' && <GuestsTab />}
           {activeTab === 'invoices' && <InvoicesTab />}
           {activeTab === 'payments' && <PaymentsTab />}
+          {activeTab === 'reviews' && <GuestReviews />}
         </div>
-      </div>
+      </main>
     </div>
   );
 };

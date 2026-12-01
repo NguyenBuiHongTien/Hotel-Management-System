@@ -1,7 +1,7 @@
+const { reserveInSession, cancelInSession } = require('../services/bookingService');
 const asyncHandler = require('express-async-handler');
 const Booking = require('../models/bookingModel');
 const Room = require('../models/roomModel');
-const Guest = require('../models/guestModel');
 const RoomType = require('../models/roomTypeModel');
 const Invoice = require('../models/invoiceModel');
 const { sendBookingConfirmation } = require('./notificationController');
@@ -20,120 +20,13 @@ const mongoose = require('mongoose');
  */
 
 const createBooking = asyncHandler(async (req, res) => {
-  const { 
-    customerId, // Existing guest ID
-    guestInfo,  // New guest { fullName, phoneNumber, email }
-    roomId, 
-    checkInDate, 
-    checkOutDate, 
-    numberOfGuests
-    // 'specialRequest' is not in bookingModel
-  } = req.body;
-
   const session = await mongoose.startSession();
   let booking;
 
   try {
     await session.withTransaction(async () => {
-      let guest;
-      if (customerId) {
-        guest = await Guest.findById(customerId).session(session);
-        if (!guest) {
-          res.status(404);
-          throw new Error('Guest ID not found');
-        }
-      } else if (guestInfo && guestInfo.fullName && guestInfo.phoneNumber) {
-        guest = await Guest.findOne({ phoneNumber: guestInfo.phoneNumber }).session(session);
-        if (!guest) {
-          const createdGuests = await Guest.create(
-            [
-              {
-                fullName: guestInfo.fullName,
-                phoneNumber: guestInfo.phoneNumber,
-                ...(guestInfo.email ? { email: guestInfo.email } : {}),
-                ...(guestInfo.address ? { address: guestInfo.address } : {}),
-              },
-            ],
-            { session }
-          );
-          guest = createdGuests[0];
-        } else {
-          let needsSave = false;
-          if (guestInfo.email && !guest.email) {
-            guest.email = guestInfo.email;
-            needsSave = true;
-          }
-          if (guestInfo.address && !guest.address) {
-            guest.address = guestInfo.address;
-            needsSave = true;
-          }
-          if (needsSave) {
-            await guest.save({ session });
-          }
-        }
-      } else {
-        res.status(400);
-        throw new Error('Either customerId or guestInfo is required');
-      }
-
-      const room = await Room.findById(roomId).session(session);
-      if (!room) {
-        res.status(404);
-        throw new Error('Room not found');
-      }
-      if (!BOOKABLE_ROOM_STATUSES.includes(room.status)) {
-        res.status(400);
-        throw new Error(
-          `Room status is '${room.status}'; booking is only allowed when the room is available, dirty, or cleaning`
-        );
-      }
-      const roomType = await RoomType.findById(room.roomType).session(session);
-      if (!roomType) {
-        res.status(404);
-        throw new Error('Linked room type not found');
-      }
-
-      const conflict = await Booking.findOne(
-        buildBookingOverlapFilter({ roomId, checkInDate, checkOutDate })
-      ).session(session);
-      if (conflict) {
-        res.status(400);
-        throw new Error('Room is already booked for these dates');
-      }
-
-      // Lock room row to avoid write-skew double-booking under concurrent requests.
-      await Room.updateOne(
-        { _id: roomId },
-        { $inc: { bookingVersion: 1 } },
-        { session }
-      );
-
-      const recheckConflict = await Booking.findOne(
-        buildBookingOverlapFilter({ roomId, checkInDate, checkOutDate })
-      ).session(session);
-      if (recheckConflict) {
-        res.status(400);
-        throw new Error('Room is already booked for these dates');
-      }
-
-      const nights = Math.ceil((new Date(checkOutDate) - new Date(checkInDate)) / (1000 * 60 * 60 * 24));
-      if (nights <= 0) {
-        res.status(400);
-        throw new Error('Check-out date must be after check-in date');
-      }
-      const totalPrice = roomType.basePrice * nights;
-
-      const created = await Booking.create([{
-        guest: guest._id,
-        room: roomId,
-        createdBy: req.user._id,
-        checkInDate,
-        checkOutDate,
-        numberOfGuests: numberOfGuests || 1,
-        totalPrice,
-        status: 'confirmed'
-      }], { session });
-      [booking] = created;
+      const result = await reserveInSession(req.body, session, { userId: req.user._id });
+      booking = result.booking;
     });
   } catch (error) {
     if (error?.errorLabels?.includes('TransientTransactionError')) {
@@ -334,10 +227,16 @@ const updateBooking = asyncHandler(async (req, res) => {
         txBooking.checkInDate = targetCheckIn;
         txBooking.checkOutDate = targetCheckOut;
         txBooking.totalPrice = roomType.basePrice * nights;
+        txBooking.nightlyRate = roomType.basePrice;
       }
 
       if (numberOfGuests !== undefined && numberOfGuests !== null) {
         txBooking.numberOfGuests = numberOfGuests;
+      }
+      const capacityRoom = await Room.findById(txBooking.room).session(session);
+      const capacityType = capacityRoom && await RoomType.findById(capacityRoom.roomType).session(session);
+      if (!capacityType || txBooking.numberOfGuests > capacityType.capacity) {
+        throw Object.assign(new Error('Number of guests exceeds room capacity'), { status: 400 });
       }
       updated = await txBooking.save({ session });
 
@@ -372,32 +271,17 @@ const updateBooking = asyncHandler(async (req, res) => {
  * @access  Private (Receptionist)
  */
 const cancelBooking = asyncHandler(async (req, res) => {
-  const booking = await Booking.findById(req.params.bookingId);
-  if (!booking) {
-    res.status(404);
-    throw new Error('Booking not found');
+  const session = await mongoose.startSession();
+  let updated;
+  try {
+    await session.withTransaction(async () => {
+      const booking = await Booking.findById(req.params.bookingId).session(session);
+      if (!booking) throw Object.assign(new Error('Booking not found'), { status: 404 });
+      updated = await cancelInSession(booking, session);
+    });
+  } finally {
+    await session.endSession();
   }
-  if (booking.status === 'cancelled') {
-    return res.json(booking);
-  }
-  if (booking.status === 'checked_in' || booking.status === 'checked_out') {
-    res.status(400);
-    throw new Error('Cannot cancel a booking that has checked in or out');
-  }
-
-  const invoice = await Invoice.findOne({ booking: booking._id });
-  if (invoice && invoice.paymentStatus === 'paid') {
-    res.status(400);
-    throw new Error('Cannot cancel: invoice is already paid');
-  }
-  if (invoice && invoice.paymentStatus === 'pending') {
-    invoice.paymentStatus = 'cancelled';
-    await invoice.save();
-  }
-
-  booking.status = 'cancelled';
-
-  const updated = await booking.save();
   res.json(updated);
 });
 

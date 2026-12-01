@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { Fragment, useState, useEffect, useCallback } from 'react';
 import { Plus, Edit, Search, Trash2 } from 'lucide-react';
 import { guestService } from '../../services/guestService';
 import { asArray } from '../../utils/apiNormalize';
+import { groupGuestsByPhone, normalizeGuestPhone } from '../../utils/guestGroups';
 import styles from '../../styles/Dashboard.module.css';
 import tableStyles from '../../styles/Table.module.css';
 import buttonStyles from '../../styles/Button.module.css';
@@ -10,6 +11,7 @@ const GuestsTab = () => {
   const [guests, setGuests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [expandedGroups, setExpandedGroups] = useState({});
   const [showModal, setShowModal] = useState(false);
   const [editingGuestId, setEditingGuestId] = useState(null);
   const [formData, setFormData] = useState({
@@ -22,16 +24,7 @@ const GuestsTab = () => {
   const loadGuests = useCallback(async () => {
     try {
       setLoading(true);
-      const filters = {};
-      if (searchTerm) {
-        const term = searchTerm.trim();
-        if (/^\d{3,}$/.test(term)) {
-          filters.phoneNumber = term;
-        } else {
-          filters.name = term;
-        }
-      }
-      const data = await guestService.getAllGuests(filters);
+      const data = await guestService.getAllGuests();
       setGuests(asArray(data, 'guests'));
     } catch (err) {
       console.error('Error loading guests:', err);
@@ -39,18 +32,19 @@ const GuestsTab = () => {
     } finally {
       setLoading(false);
     }
-  }, [searchTerm]);
+  }, []);
 
   useEffect(() => {
     loadGuests();
   }, [loadGuests]);
 
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      loadGuests();
-    }, 500);
-    return () => clearTimeout(timeoutId);
-  }, [searchTerm, loadGuests]);
+  const term = searchTerm.trim().toLocaleLowerCase();
+  const phoneTerm = /^[+\d\s().-]+$/.test(term) ? normalizeGuestPhone(term) : '';
+  const groups = groupGuestsByPhone(guests).filter(group => (
+    !term || (phoneTerm
+      ? group.phone.includes(phoneTerm)
+      : group.guests.some(guest => guest.fullName?.toLocaleLowerCase().includes(term)))
+  ));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -118,6 +112,7 @@ const GuestsTab = () => {
         <Search size={20} className={styles.searchIcon} aria-hidden />
         <input
           type="text"
+          aria-label="Search guests by name or phone"
           className={styles.searchField}
           placeholder="Search by name or phone..."
           value={searchTerm}
@@ -141,11 +136,30 @@ const GuestsTab = () => {
           <tbody>
             {loading ? (
               <tr><td className={tableStyles.td} colSpan={6}>Loading...</td></tr>
-            ) : guests.length === 0 ? (
+            ) : groups.length === 0 ? (
               <tr><td className={tableStyles.td} colSpan={6}>No guests</td></tr>
             ) : (
-              guests.map(guest => (
-                <tr key={guest._id}>
+              groups.map(group => (
+                <Fragment key={group.key}>
+                  {group.guests.length > 1 && (
+                    <tr>
+                      <td className={tableStyles.td} colSpan={2}>
+                        <button
+                          type="button"
+                          className={tableStyles.actionBtn}
+                          aria-expanded={Boolean(expandedGroups[group.key])}
+                          aria-label={`${expandedGroups[group.key] ? 'Hide' : 'Show'} ${group.guests.length} guest profiles for ${group.phone}`}
+                          onClick={() => setExpandedGroups(previous => ({ ...previous, [group.key]: !previous[group.key] }))}
+                        >
+                          {expandedGroups[group.key] ? 'Hide' : 'Show'} {group.guests.length} profiles
+                        </button>
+                      </td>
+                      <td className={tableStyles.td}>{group.phone}</td>
+                      <td className={tableStyles.td} colSpan={3}>Shared phone number</td>
+                    </tr>
+                  )}
+                  {(group.guests.length === 1 || expandedGroups[group.key]) && group.guests.map(guest => (
+                  <tr key={guest._id}>
                   <td className={tableStyles.td}>#{guest.customerId || guest._id?.slice(-6)}</td>
                   <td className={tableStyles.td}>{guest.fullName}</td>
                   <td className={tableStyles.td}>{guest.phoneNumber}</td>
@@ -169,7 +183,9 @@ const GuestsTab = () => {
                       </button>
                     </div>
                   </td>
-                </tr>
+                  </tr>
+                  ))}
+                </Fragment>
               ))
             )}
           </tbody>

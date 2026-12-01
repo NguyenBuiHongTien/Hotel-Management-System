@@ -4,10 +4,12 @@
   "main": "server.js",
   "scripts": {
     "test": "jest --runInBand",
+    "test:hotel-booking": "node scripts/test-hotel-booking.js",
     "lint": "eslint .",
     "start": "node server.js",
     "seed": "node scripts/seeders/seedRunner.js",
     "seed:all": "node scripts/seeders/seedRunner.js",
+    "seed:demo": "node scripts/seed-demo.js",
     "seed:users": "node scripts/seeders/seedRunner.js users",
     "seed:room-types": "node scripts/seeders/seedRunner.js room-types",
     "seed:rooms": "node scripts/seeders/seedRunner.js rooms",
