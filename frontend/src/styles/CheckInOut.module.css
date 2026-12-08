@@ -1,0 +1,52 @@
+.dialog {
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  overflow: auto;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius-lg);
+  background: var(--dash-surface);
+  color: var(--dash-text);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 48%);
+}
+
+.dialog textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.reason {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 2fr;
+  gap: 0.5rem;
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.details dt,
+.feedback {
+  color: var(--dash-text-muted);
+}
+
+.feedback {
+  margin-block: 0.75rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}

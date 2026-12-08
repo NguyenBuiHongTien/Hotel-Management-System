@@ -1,7 +1,9 @@
 const asyncHandler = require('express-async-handler');
 const Invoice = require('../models/invoiceModel');
 const Booking = require('../models/bookingModel');
+const mongoose = require('mongoose');
 const { startOfDay, endOfDay } = require('../utils/dateRange');
+const { fail } = require('../utils/integrationBooking');
 
 /**
  * @desc    Generate invoice for a booking (often called automatically)
@@ -11,24 +13,25 @@ const { startOfDay, endOfDay } = require('../utils/dateRange');
 const generateInvoiceForBooking = asyncHandler(async (req, res, next) => {
   const { bookingId } = req.params;
 
-  const booking = await Booking.findById(bookingId);
-  if (!booking) {
-    return res.status(404).json({ message: 'Booking not found' });
-  }
-
-  const existing = await Invoice.findOne({ booking: bookingId });
-  if (existing) {
-    return res.status(200).json(existing);
-  }
-
   try {
-    const invoice = await Invoice.create({
-      booking: bookingId,
-      totalAmount: booking.totalPrice,
-      issueDate: new Date(),
-      paymentStatus: 'pending',
+    const { invoice, created } = await mongoose.connection.transaction(async session => {
+      const booking = await Booking.findById(bookingId).session(session);
+      if (!booking) fail(404, 'Booking not found');
+      const existing = await Invoice.findOne({ booking: bookingId }).session(session);
+      if (existing) return { invoice: existing, created: false };
+      if (booking.status === 'no_show') fail(409, 'A no-show booking cannot generate a room invoice.');
+
+      // Serialize invoice issuance with booking state changes, including no-show and checkout.
+      await Booking.updateOne({ _id: booking._id }, { $inc: { __v: 1 } }, { session, timestamps: false });
+      const invoice = await new Invoice({
+        booking: bookingId,
+        totalAmount: booking.totalPrice,
+        issueDate: new Date(),
+        paymentStatus: 'pending',
+      }).save({ session });
+      return { invoice, created: true };
     });
-    return res.status(201).json(invoice);
+    return res.status(created ? 201 : 200).json(invoice);
   } catch (e) {
     if (e && e.code === 11000) {
       const again = await Invoice.findOne({ booking: bookingId });

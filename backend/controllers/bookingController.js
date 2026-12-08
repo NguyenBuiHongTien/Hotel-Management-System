@@ -158,6 +158,10 @@ const updateBooking = asyncHandler(async (req, res) => {
         res.status(404);
         throw new Error('Booking not found');
       }
+      if (txBooking.status === 'no_show') {
+        res.status(409);
+        throw new Error('A no-show booking is closed. Create a new booking if the guest returns.');
+      }
 
       if (roomOrDatesChanged) {
         if (txBooking.status === 'checked_in' || txBooking.status === 'checked_out') {

@@ -4,10 +4,10 @@ function fail(status, message) {
   throw Object.assign(new Error(message), { status });
 }
 
-function todayVN() {
+function todayVN(now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(new Date());
+  }).format(now);
 }
 
 function stay(data, checkPast = true) {
@@ -53,6 +53,7 @@ function normalizeBooking(data) {
 
 function cancellationPolicy(booking, invoice, customer = false) {
   if (booking.status === 'cancelled') return { canCancel: false, cancelReasonCode: 'ALREADY_CANCELLED', cancelReason: 'Booking is already cancelled' };
+  if (booking.status === 'no_show') return { canCancel: false, cancelReasonCode: 'NO_SHOW', cancelReason: 'Booking was marked as a no-show' };
   if (!['confirmed', 'pending'].includes(booking.status)) {
     return { canCancel: false, cancelReasonCode: 'BOOKING_STARTED', cancelReason: 'Cannot cancel a booking that has checked in or out' };
   }

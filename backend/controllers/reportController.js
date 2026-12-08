@@ -2,7 +2,7 @@ const asyncHandler = require('express-async-handler');
 const Report = require('../models/reportModel');
 const Room = require('../models/roomModel');
 const Invoice = require('../models/invoiceModel');
-const Booking = require('../models/bookingModel');
+const { DAY, dateOnly, getOccupancyRoomNights } = require('../services/managerAnalyticsService');
 const { parseInclusiveRange } = require('../utils/dateRange');
 
 function validateDateRangeOrThrow(fromDate, toDate, res) {
@@ -29,37 +29,16 @@ function validateDateRangeOrThrow(fromDate, toDate, res) {
  * Occupancy data for a period: bookings overlapping [from, to].
  */
 async function buildOccupancyPayload(fromDate, toDate) {
-  const { from, to } = parseInclusiveRange(fromDate, toDate);
-
-  const totalRooms = await Room.countDocuments();
-
-  const overlapFilter = {
-    status: { $in: ['confirmed', 'checked_in', 'checked_out'] },
-    checkInDate: { $lt: to },
-    checkOutDate: { $gt: from },
-  };
-
-  const bookingsOverlapping = await Booking.countDocuments(overlapFilter);
-
-  const distinctRoomIds = await Booking.distinct('room', overlapFilter);
-  const distinctRoomsWithOverlap = distinctRoomIds.filter((id) => id != null).length;
-
-  const roomStats = await Room.aggregate([
-    { $group: { _id: '$status', count: { $sum: 1 } } },
-  ]);
-
-  const occupancyRate =
-    totalRooms > 0
-      ? Number(((distinctRoomsWithOverlap / totalRooms) * 100).toFixed(2))
-      : 0;
+  const rooms = await Room.find().select('status').lean();
+  const roomNights = await getOccupancyRoomNights(dateOnly(fromDate), dateOnly(toDate) + DAY, rooms);
+  const counts = new Map();
+  for (const { status } of rooms) counts.set(status, (counts.get(status) ?? 0) + 1);
 
   return {
     period: { fromDate, toDate },
-    totalRooms,
-    bookingsOverlapping,
-    distinctRoomsWithOverlap,
-    occupancyRate,
-    statsByStatusSnapshot: roomStats,
+    totalRooms: rooms.length,
+    ...roomNights,
+    statsByStatusSnapshot: [...counts].map(([_id, count]) => ({ _id, count })),
   };
 }
 

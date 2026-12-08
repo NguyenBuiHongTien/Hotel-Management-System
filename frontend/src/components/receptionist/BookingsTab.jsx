@@ -50,7 +50,8 @@ const BookingsTab = () => {
       confirmed: 0,
       checked_in: 0,
       checked_out: 0,
-      cancelled: 0
+      cancelled: 0,
+      no_show: 0,
     };
     bookings.forEach(booking => {
       if (booking.status && Object.hasOwn(counts, booking.status)) {
@@ -229,6 +230,7 @@ const BookingsTab = () => {
       case 'checked_out':
         return badgeStyles.warning;
       case 'cancelled':
+      case 'no_show':
         return badgeStyles.danger || badgeStyles.warning;
       default:
         return badgeStyles.warning;
@@ -241,6 +243,7 @@ const BookingsTab = () => {
     if (status === 'checked_in') return 'Checked in';
     if (status === 'checked_out') return 'Checked out';
     if (status === 'cancelled') return 'Cancelled';
+    if (status === 'no_show') return 'No-show';
     return status || '—';
   };
 
@@ -287,7 +290,8 @@ const BookingsTab = () => {
             { value: 'confirmed', label: 'Confirmed', count: statusCounts.confirmed },
             { value: 'checked_in', label: 'Checked in', count: statusCounts.checked_in },
             { value: 'checked_out', label: 'Checked out', count: statusCounts.checked_out },
-            { value: 'cancelled', label: 'Cancelled', count: statusCounts.cancelled }
+            { value: 'cancelled', label: 'Cancelled', count: statusCounts.cancelled },
+            { value: 'no_show', label: 'No-show', count: statusCounts.no_show },
           ].map(option => (
             <button
               key={option.value}
@@ -361,7 +365,8 @@ const BookingsTab = () => {
                         { value: 'confirmed', label: 'Confirmed' },
                         { value: 'checked_in', label: 'Checked in' },
                         { value: 'checked_out', label: 'Checked out' },
-                        { value: 'cancelled', label: 'Cancelled' }
+                        { value: 'cancelled', label: 'Cancelled' },
+                        { value: 'no_show', label: 'No-show' },
                       ].find(s => s.value === statusFilter)?.label || statusFilter}"`
                   }
                 </td>
@@ -395,6 +400,7 @@ const BookingsTab = () => {
                       <button
                         title="Edit"
                         className={buttonStyles.secondary}
+                        disabled={booking.status === 'no_show'}
                         onClick={() => {
                           // populate modal with booking data for edit
                           setEditingBookingId(booking._id);
@@ -422,7 +428,7 @@ const BookingsTab = () => {
                         className={styles.deleteBtn} 
                         title="Cancel"
                         onClick={() => handleCancel(booking._id)}
-                        disabled={booking.status === 'checked_in' || booking.status === 'checked_out'}
+                        disabled={['checked_in', 'checked_out', 'no_show'].includes(booking.status)}
                       >
                         <Trash2 size={16} />
                       </button>

@@ -51,8 +51,16 @@ const bookingSchema = new mongoose.Schema({
     // pending: kept for legacy/manual data; new API bookings use 'confirmed'.
     status: {
         type: String,
-        enum: ['pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled'],
+        enum: ['pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled', 'no_show'],
         default: 'confirmed'
+    },
+    actualCheckInAt: Date,
+    actualCheckOutAt: Date,
+    lateArrivalReason: { type: String, trim: true, maxlength: 500 },
+    noShow: {
+        markedAt: Date,
+        markedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        reason: { type: String, trim: true, maxlength: 500 },
     },
     reminders: {
         checkInReminderSentAt: {

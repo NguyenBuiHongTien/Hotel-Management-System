@@ -624,7 +624,8 @@
               "confirmed",
               "checked_in",
               "checked_out",
-              "cancelled"
+              "cancelled",
+              "no_show"
             ]
           },
           "note": {

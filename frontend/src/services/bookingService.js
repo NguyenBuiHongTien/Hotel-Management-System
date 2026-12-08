@@ -66,17 +66,21 @@ export const bookingService = {
     }
   },
 
-  checkIn: async (bookingId) => {
+  checkIn: async (bookingId, lateArrivalReason) => {
     try {
       const data = await apiCall('/checkin', {
         method: 'POST',
-        body: JSON.stringify({ bookingId }),
+        body: JSON.stringify({ bookingId, lateArrivalReason }),
       });
       return { success: true, data };
     } catch (error) {
       throw error;
     }
   },
+  markNoShow: (bookingId, reason) => apiCall('/checkin/no-show', {
+    method: 'POST',
+    body: JSON.stringify({ bookingId, reason }),
+  }),
 
   checkOut: async (bookingId) => {
     try {

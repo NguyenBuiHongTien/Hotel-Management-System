@@ -1,461 +1,279 @@
-import React, { useState, useEffect } from 'react';
-import { CheckCircle, XCircle, Search, RefreshCw, Eye } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Eye, RefreshCw, Search } from 'lucide-react';
 import { bookingService } from '../../services/bookingService';
 import { useBookings } from '../../hooks/useBookings';
 import styles from '../../styles/Dashboard.module.css';
 import buttonStyles from '../../styles/Button.module.css';
 import badgeStyles from '../../styles/Badge.module.css';
 import tableStyles from '../../styles/Table.module.css';
+import stayStyles from '../../styles/CheckInOut.module.css';
 
-const CheckInOutTab = () => {
-  const { bookings, refetch } = useBookings();
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [activeView, setActiveView] = useState('checkin'); // 'checkin' or 'checkout'
-  const [searchTerm, setSearchTerm] = useState('');
-  const [dateFilter, setDateFilter] = useState('all'); // 'all', 'today', 'upcoming'
-  const [selectedBooking, setSelectedBooking] = useState(null);
-  const [showDetailModal, setShowDetailModal] = useState(false);
+const hotelTimeZone = 'Asia/Ho_Chi_Minh';
+const dateKey = new Intl.DateTimeFormat('en-CA', {
+  timeZone: hotelTimeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+});
+const dateLabel = new Intl.DateTimeFormat('en-US', { timeZone: hotelTimeZone, dateStyle: 'medium' });
+const dateTime = new Intl.DateTimeFormat('en-US', { timeZone: hotelTimeZone, dateStyle: 'medium', timeStyle: 'short' });
+const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
+const hotelDay = value => dateKey.format(new Date(value));
+const formatDate = value => dateLabel.format(new Date(value));
+const formatTime = value => value ? dateTime.format(new Date(value)) : '—';
 
-  const toLocalDateKey = (input) => {
-    const d = new Date(input);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  };
+const views = [
+  ['checkin', 'Check-in', 'No arrivals match these filters.'],
+  ['checkout', 'Check-out', 'No in-house bookings match these filters.'],
+  ['late', 'Late arrivals', 'No confirmed arrivals have missed their scheduled check-in day.'],
+  ['history', 'Stay history', 'No checked-out or no-show bookings match these filters.'],
+];
+const actions = {
+  checkin: 'Check in',
+  checkout: 'Check out',
+  no_show: 'Mark as no-show',
+};
+const statusLabels = {
+  confirmed: 'Confirmed',
+  checked_in: 'Checked in',
+  checked_out: 'Checked out',
+  no_show: 'No-show',
+};
 
-  const today = toLocalDateKey(new Date());
+function BookingDialog({ selection, today, close, onComplete }) {
+  const dialog = useRef(null);
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const { booking, action } = selection;
+  const lateCheckIn = action === 'checkin' && hotelDay(booking.checkInDate) < today;
+  const needsReason = lateCheckIn || action === 'no_show';
 
-  // Auto-refresh every 30s to stay in sync
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (!showDetailModal && !isProcessing) {
-        refetch();
-      }
-    }, 30000);
+    const element = dialog.current;
+    element.showModal();
+    return () => element.close();
+  }, []);
 
-    return () => clearInterval(interval);
-  }, [refetch, showDetailModal, isProcessing]);
+  async function submit(event) {
+    event.preventDefault();
+    if (saving || !action || (needsReason && !reason.trim())) return;
 
-  // Filter bookings for check-in (confirmed status)
-  const getCheckInBookings = () => {
-    let filtered = bookings.filter(booking => booking.status === 'confirmed');
-    
-    // Date filter
-    if (dateFilter === 'today') {
-      filtered = filtered.filter(booking => {
-        const checkInDate = toLocalDateKey(booking.checkInDate);
-        return checkInDate === today;
-      });
-    } else if (dateFilter === 'upcoming') {
-      filtered = filtered.filter(booking => {
-        const checkInDate = toLocalDateKey(booking.checkInDate);
-        return checkInDate >= today;
-      });
+    setError('');
+    setSaving(true);
+    try {
+      if (action === 'checkin') await bookingService.checkIn(booking._id, lateCheckIn ? reason.trim() : undefined);
+      if (action === 'checkout') await bookingService.checkOut(booking._id);
+      if (action === 'no_show') await bookingService.markNoShow(booking._id, reason.trim());
+      onComplete(action);
+    } catch (err) {
+      setError(err.message || 'Could not update this booking.');
+      setSaving(false);
     }
+  }
 
-    // Search filter
-    if (searchTerm) {
-      const term = searchTerm.toLowerCase();
-      filtered = filtered.filter(booking => 
-        (booking.guest?.fullName || '').toLowerCase().includes(term) ||
-        (booking.room?.roomNumber || '').toLowerCase().includes(term) ||
-        (booking.guest?.phoneNumber || '').includes(term)
-      );
+  return (
+    <dialog ref={dialog} className={stayStyles.dialog} aria-labelledby="stay-dialog-title"
+      onCancel={event => { event.preventDefault(); if (!saving) close(); }}>
+      <form onSubmit={submit}>
+        <h2 className={styles.modalFormTitle} id="stay-dialog-title">
+          {lateCheckIn ? 'Confirm late check-in' : actions[action] || 'Booking details'}
+        </h2>
+        <div className={styles.modalFormStack}>
+          <p><strong>{booking.guest?.fullName || 'Guest'}</strong> · Room {booking.room?.roomNumber || '—'}</p>
+          <p>Scheduled stay · {formatDate(booking.checkInDate)} to {formatDate(booking.checkOutDate)}</p>
+          {!action && (
+            <dl className={stayStyles.details}>
+              <dt>Phone</dt><dd>{booking.guest?.phoneNumber || '—'}</dd>
+              <dt>Guests</dt><dd>{booking.numberOfGuests}</dd>
+              <dt>Room total</dt><dd>{money.format(booking.totalPrice || 0)}</dd>
+              <dt>Status</dt><dd>{statusLabels[booking.status]}</dd>
+              <dt>Actual check-in</dt><dd>{formatTime(booking.actualCheckInAt)}</dd>
+              <dt>Actual check-out</dt><dd>{formatTime(booking.actualCheckOutAt)}</dd>
+              {booking.lateArrivalReason && <><dt>Late arrival reason</dt><dd>{booking.lateArrivalReason}</dd></>}
+              {booking.noShow?.markedAt && <><dt>Marked as no-show</dt><dd>{formatTime(booking.noShow.markedAt)}</dd></>}
+              {booking.noShow?.reason && <><dt>No-show reason</dt><dd>{booking.noShow.reason}</dd></>}
+            </dl>
+          )}
+          {action === 'checkout' && <p>Check-out releases the room for cleaning or maintenance and issues an invoice if needed.</p>}
+          {action === 'no_show' && <p>This releases the reserved dates and cancels any unpaid room invoice. Paid invoices stay on record for reconciliation.</p>}
+          {needsReason && (
+            <div className={stayStyles.reason}>
+              <label htmlFor="stay-reason">{lateCheckIn ? 'Late arrival reason' : 'No-show reason'}</label>
+              <textarea id="stay-reason" className={styles.formInputDark} value={reason}
+                onChange={e => setReason(e.target.value)} required maxLength={500} rows={3} disabled={saving} />
+            </div>
+          )}
+          {error && <p className={styles.dataError} role="alert">{error}</p>}
+        </div>
+        <div className={styles.modalFooterBar}>
+          <button type="button" className={buttonStyles.secondary} onClick={close} disabled={saving}>
+            {action ? 'Cancel' : 'Close'}
+          </button>
+          {action && (
+            <button type="submit" className={action === 'no_show' ? styles.btnDangerSolid : buttonStyles.primary}
+              disabled={saving || (needsReason && !reason.trim())}>
+              {saving ? 'Saving…' : actions[action]}
+            </button>
+          )}
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
+export default function CheckInOutTab() {
+  const { bookings, refetch, isLoading, error } = useBookings();
+  const [view, setView] = useState('checkin');
+  const [search, setSearch] = useState('');
+  const [dateFilter, setDateFilter] = useState('all');
+  const [selection, setSelection] = useState(null);
+  const [feedback, setFeedback] = useState('');
+  const today = hotelDay(Date.now());
+
+  useEffect(() => {
+    if (selection) return;
+    const timer = setInterval(refetch, 30000);
+    return () => clearInterval(timer);
+  }, [refetch, selection]);
+
+  const groups = { checkin: [], checkout: [], late: [], history: [] };
+  for (const booking of bookings) {
+    switch (booking.status) {
+      case 'confirmed':
+        groups[hotelDay(booking.checkInDate) < today ? 'late' : 'checkin'].push(booking);
+        break;
+      case 'checked_in':
+        groups.checkout.push(booking);
+        break;
+      case 'checked_out':
+      case 'no_show':
+        groups.history.push(booking);
+        break;
     }
+  }
 
-    return filtered.sort((a, b) => new Date(a.checkInDate) - new Date(b.checkInDate));
-  };
+  const needle = search.trim().toLowerCase();
+  const showActual = view === 'checkout' || view === 'history';
+  const rows = groups[view].filter(booking => {
+    const date = hotelDay(view === 'checkout' ? booking.checkOutDate : booking.checkInDate);
+    const matchesDate = view === 'late' || dateFilter === 'all'
+      || (dateFilter === 'today' ? date === today : date >= today);
+    const matchesSearch = [booking.guest?.fullName, booking.guest?.phoneNumber, booking.room?.roomNumber]
+      .some(value => String(value ?? '').toLowerCase().includes(needle));
+    return matchesDate && matchesSearch;
+  });
+  const sortDate = booking => new Date(view === 'history'
+    ? (booking.actualCheckOutAt || booking.noShow?.markedAt || booking.checkOutDate)
+    : (view === 'checkout' ? booking.checkOutDate : booking.checkInDate));
+  rows.sort((left, right) => view === 'history' ? sortDate(right) - sortDate(left) : sortDate(left) - sortDate(right));
 
-  // Filter bookings for check-out (checked_in status)
-  const getCheckOutBookings = () => {
-    let filtered = bookings.filter(booking => booking.status === 'checked_in');
-    
-    // Date filter
-    if (dateFilter === 'today') {
-      filtered = filtered.filter(booking => {
-        const checkOutDate = toLocalDateKey(booking.checkOutDate);
-        return checkOutDate === today;
-      });
-    } else if (dateFilter === 'upcoming') {
-      filtered = filtered.filter(booking => {
-        const checkOutDate = toLocalDateKey(booking.checkOutDate);
-        return checkOutDate >= today;
-      });
-    }
+  function onComplete(action) {
+    setSelection(null);
+    setFeedback({
+      checkin: 'Check-in recorded.',
+      checkout: 'Check-out recorded.',
+      no_show: 'No-show recorded. Reserved dates released.',
+    }[action]);
+    refetch();
+  }
 
-    // Search filter
-    if (searchTerm) {
-      const term = searchTerm.toLowerCase();
-      filtered = filtered.filter(booking => 
-        (booking.guest?.fullName || '').toLowerCase().includes(term) ||
-        (booking.room?.roomNumber || '').toLowerCase().includes(term) ||
-        (booking.guest?.phoneNumber || '').includes(term)
-      );
-    }
-
-    return filtered.sort((a, b) => new Date(a.checkOutDate) - new Date(b.checkOutDate));
-  };
-
-  const checkInsAvailable = getCheckInBookings();
-  const checkOutsAvailable = getCheckOutBookings();
-
-  const handleCheckIn = async (bookingId) => {
-    const booking = bookings.find(b => b._id === bookingId);
-    if (!booking) return;
-
-    const confirmMsg = `Confirm check-in for:\n- Guest: ${booking.guest?.fullName || 'N/A'}\n- Room: ${booking.room?.roomNumber || 'N/A'}\n- Date: ${new Date(booking.checkInDate).toLocaleDateString('en-US')}`;
-    
-    if (window.confirm(confirmMsg)) {
-      setIsProcessing(true);
-      try {
-        await bookingService.checkIn(bookingId);
-        alert('Check-in successful! The room is now marked as occupied.');
-        await refetch();
-      } catch (err) {
-        alert('Error: ' + (err.message || 'Could not check in'));
-      } finally {
-        setIsProcessing(false);
-      }
-    }
-  };
-
-  const handleCheckOut = async (bookingId) => {
-    const booking = bookings.find(b => b._id === bookingId);
-    if (!booking) return;
-
-    const confirmMsg = `Confirm check-out for:\n- Guest: ${booking.guest?.fullName || 'N/A'}\n- Room: ${booking.room?.roomNumber || 'N/A'}\n- Date: ${new Date(booking.checkOutDate).toLocaleDateString('en-US')}\n\nThe room will be set to "Needs cleaning" and an invoice will be created automatically.`;
-    
-    if (window.confirm(confirmMsg)) {
-      setIsProcessing(true);
-      try {
-        const result = await bookingService.checkOut(bookingId);
-        const amount = result.data?.invoice?.totalAmount ?? booking.totalPrice ?? 0;
-        alert(`Check-out successful!\nInvoice created.\nTotal: ₫${Number(amount).toLocaleString('en-US')}`);
-        await refetch();
-      } catch (err) {
-        alert('Error: ' + (err.message || 'Could not check out'));
-      } finally {
-        setIsProcessing(false);
-      }
-    }
-  };
+  const [, title, emptyLabel] = views.find(([id]) => id === view);
 
   return (
     <div>
       <div className={styles.flexBetween}>
-        <h2 className={styles.sectionTitle}>Check-in & Check-out</h2>
-        <button
-          type="button"
-          className={`${buttonStyles.base} ${buttonStyles.secondary} ${buttonStyles.sm}`}
-          onClick={refetch}
-          title="Refresh data"
-        >
-          <RefreshCw size={16} aria-hidden />
-          Refresh
+        <h2 className={styles.sectionTitle}>Check-in &amp; Check-out</h2>
+        <button type="button" className={`${buttonStyles.secondary} ${buttonStyles.sm}`} onClick={refetch} disabled={isLoading}>
+          <RefreshCw size={16} aria-hidden /> Refresh
         </button>
       </div>
-
-      <div className={styles.toolbarRowStart}>
-        <button
-          type="button"
-          className={`${buttonStyles.base} ${buttonStyles.secondary} ${buttonStyles.md} ${activeView === 'checkin' ? buttonStyles.primary : ''}`}
-          onClick={() => setActiveView('checkin')}
-        >
-          <CheckCircle size={18} aria-hidden />
-          Check-in ({checkInsAvailable.length})
-        </button>
-        <button
-          type="button"
-          className={`${buttonStyles.base} ${buttonStyles.secondary} ${buttonStyles.md} ${activeView === 'checkout' ? buttonStyles.primary : ''}`}
-          onClick={() => setActiveView('checkout')}
-        >
-          <XCircle size={18} aria-hidden />
-          Check-out ({checkOutsAvailable.length})
-        </button>
+      <div className={styles.toolbarRowStart} role="group" aria-label="Stay lists">
+        {views.map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={view === id}
+            className={`${buttonStyles[view === id ? 'primary' : 'secondary']} ${buttonStyles.md}`}
+            onClick={() => { setView(id); setDateFilter('all'); }}>
+            {label} ({groups[id].length})
+          </button>
+        ))}
       </div>
-
       <div className={styles.filterBar}>
         <div>
           <label htmlFor="cio-search">Search</label>
           <div className={styles.searchInputWrap}>
             <Search size={18} className={styles.searchIcon} aria-hidden />
-            <input
-              id="cio-search"
-              type="text"
-              className={styles.searchField}
-              placeholder="Search by name, room, or phone..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+            <input id="cio-search" type="search" className={styles.searchField}
+              placeholder="Name, room, or phone" value={search} onChange={e => setSearch(e.target.value)} />
           </div>
         </div>
-        <div>
-          <label htmlFor="cio-date-filter">Date range</label>
-          <select
-            id="cio-date-filter"
-            className={styles.formInputDark}
-            value={dateFilter}
-            onChange={(e) => setDateFilter(e.target.value)}
-          >
-            <option value="all">All dates</option>
-            <option value="today">Today</option>
-            <option value="upcoming">Upcoming</option>
-          </select>
-        </div>
+        {(view === 'checkin' || view === 'checkout') && (
+          <div>
+            <label htmlFor="cio-date-filter">Date range</label>
+            <select id="cio-date-filter" className={styles.formInputDark} value={dateFilter}
+              onChange={e => setDateFilter(e.target.value)}>
+              <option value="all">All dates</option>
+              <option value="today">Today</option>
+              <option value="upcoming">Upcoming</option>
+            </select>
+          </div>
+        )}
       </div>
-
-      <div className={`${styles.grid} ${styles.grid2} ${styles.mbLg}`}>
-        <div className={styles.miniStatCard}>
-          <div className={styles.miniStatLabel}>Ready for check-in</div>
-          <div className={styles.miniStatValueGreen}>{checkInsAvailable.length}</div>
-        </div>
-        <div className={styles.miniStatCard}>
-          <div className={styles.miniStatLabel}>Ready for check-out</div>
-          <div className={styles.miniStatValueDanger}>{checkOutsAvailable.length}</div>
-        </div>
-      </div>
-
-      {/* Check-in Section */}
-      {activeView === 'checkin' && (
-        <div className={styles.checkinColumnPanel}>
-          <h3 className={styles.checkinColumnTitle}>
-            <CheckCircle size={24} className={styles.titleIconSuccess} aria-hidden />
-            Check-in list ({checkInsAvailable.length})
-          </h3>
-          {checkInsAvailable.length === 0 ? (
-            <p className={styles.checkinEmpty}>
-              No bookings awaiting check-in
-            </p>
-          ) : (
-            <div className={tableStyles.tableContainer}>
-              <table className={tableStyles.table}>
-                <thead>
-                  <tr>
-                    <th className={tableStyles.th}>Guest</th>
-                    <th className={tableStyles.th}>Phone</th>
-                    <th className={tableStyles.th}>Room</th>
-                    <th className={tableStyles.th}>Check-in</th>
-                    <th className={tableStyles.th}>Check-out</th>
-                    <th className={tableStyles.th}>Guests</th>
-                    <th className={tableStyles.th}>Total</th>
-                    <th className={tableStyles.th}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {checkInsAvailable.map(booking => (
-                    <tr key={booking._id}>
-                      <td className={tableStyles.td}>{booking.guest?.fullName || 'N/A'}</td>
-                      <td className={tableStyles.td}>{booking.guest?.phoneNumber || '—'}</td>
-                      <td className={tableStyles.td}>
-                        <strong>Room {booking.room?.roomNumber || 'N/A'}</strong>
+      {feedback && <p className={stayStyles.feedback} role="status">{feedback}</p>}
+      {error && <p className={styles.dataError} role="alert">{error}</p>}
+      <section className={styles.checkinColumnPanel} aria-labelledby="stay-list-title">
+        <h3 className={styles.checkinColumnTitle} id="stay-list-title">{title}</h3>
+        {showActual && <p className={stayStyles.feedback}>Actual times use the hotel time zone (UTC+7).</p>}
+        {rows.length === 0 ? <p className={styles.checkinEmpty}>{isLoading ? 'Loading bookings…' : emptyLabel}</p> : (
+          <div className={tableStyles.tableContainer}>
+            <table className={tableStyles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Guest</th><th scope="col">Room</th>
+                  <th scope="col">Scheduled arrival</th><th scope="col">Scheduled departure</th>
+                  {showActual && <th scope="col">Actual check-in</th>}
+                  {view === 'history' && <th scope="col">Actual check-out</th>}
+                  <th scope="col">Status</th><th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(booking => {
+                  const early = hotelDay(booking.checkInDate) > today;
+                  const ended = hotelDay(booking.checkOutDate) <= today;
+                  const choose = action => setSelection({ booking, action });
+                  return (
+                    <tr key={booking._id} className={tableStyles.row}>
+                      <td>{booking.guest?.fullName || '—'}</td>
+                      <td>{booking.room?.roomNumber || '—'}</td>
+                      <td>{formatDate(booking.checkInDate)}</td>
+                      <td>{formatDate(booking.checkOutDate)}</td>
+                      {showActual && <td>{formatTime(booking.actualCheckInAt)}</td>}
+                      {view === 'history' && <td>{formatTime(booking.actualCheckOutAt)}</td>}
+                      <td>
+                        <span className={`${badgeStyles.badge} ${booking.status === 'no_show' ? badgeStyles.danger : badgeStyles.info}`}>
+                          {view === 'late' ? (ended ? 'Stay ended' : 'Arrival overdue') : statusLabels[booking.status]}
+                        </span>
                       </td>
-                      <td className={tableStyles.td}>
-                        {new Date(booking.checkInDate).toLocaleDateString('en-US')}
-                      </td>
-                      <td className={tableStyles.td}>
-                        {new Date(booking.checkOutDate).toLocaleDateString('en-US')}
-                      </td>
-                      <td className={tableStyles.td}>{booking.numberOfGuests || 1}</td>
-                      <td className={tableStyles.td}>
-                        ₫{Number(booking.totalPrice || 0).toLocaleString('en-US')}
-                      </td>
-                      <td className={tableStyles.td}>
-                        <div className={styles.rowActions}>
-                          <button
-                            type="button"
-                            className={`${buttonStyles.primary} ${buttonStyles.sm}`}
-                            onClick={() => handleCheckIn(booking._id)}
-                            disabled={isProcessing}
-                          >
-                            <CheckCircle size={14} aria-hidden />
-                            Check-in
-                          </button>
-                          <button
-                            className={tableStyles.actionBtn}
-                            onClick={() => {
-                              setSelectedBooking(booking);
-                              setShowDetailModal(true);
-                            }}
-                            title="View details"
-                          >
-                            <Eye size={14} />
+                      <td>
+                        <div className={stayStyles.actions}>
+                          {(view === 'checkin' || view === 'late') && !ended && (
+                            <button type="button" className={`${buttonStyles.primary} ${buttonStyles.sm}`}
+                              disabled={early} title={early ? 'Check-in opens on the scheduled arrival date' : undefined}
+                              onClick={() => choose('checkin')}>{view === 'late' ? 'Late check-in' : 'Check in'}</button>
+                          )}
+                          {view === 'checkout' && <button type="button" className={buttonStyles.secondary} onClick={() => choose('checkout')}>Check out</button>}
+                          {view === 'late' && <button type="button" className={buttonStyles.secondary} onClick={() => choose('no_show')}>Mark no-show</button>}
+                          <button type="button" className={tableStyles.actionBtn} onClick={() => choose(null)}
+                            aria-label={`View booking for room ${booking.room?.roomNumber || 'unknown'}`}>
+                            <Eye size={16} aria-hidden />
                           </button>
                         </div>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Check-out Section */}
-      {activeView === 'checkout' && (
-        <div className={styles.checkinColumnPanel}>
-          <h3 className={styles.checkinColumnTitle}>
-            <XCircle size={24} className={styles.titleIconDanger} aria-hidden />
-            Check-out list ({checkOutsAvailable.length})
-          </h3>
-          {checkOutsAvailable.length === 0 ? (
-            <p className={styles.checkinEmpty}>
-              No bookings awaiting check-out
-            </p>
-          ) : (
-            <div className={tableStyles.tableContainer}>
-              <table className={tableStyles.table}>
-                <thead>
-                  <tr>
-                    <th className={tableStyles.th}>Guest</th>
-                    <th className={tableStyles.th}>Phone</th>
-                    <th className={tableStyles.th}>Room</th>
-                    <th className={tableStyles.th}>Check-in</th>
-                    <th className={tableStyles.th}>Check-out</th>
-                    <th className={tableStyles.th}>Guests</th>
-                    <th className={tableStyles.th}>Total</th>
-                    <th className={tableStyles.th}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {checkOutsAvailable.map(booking => (
-                    <tr key={booking._id}>
-                      <td className={tableStyles.td}>{booking.guest?.fullName || 'N/A'}</td>
-                      <td className={tableStyles.td}>{booking.guest?.phoneNumber || '—'}</td>
-                      <td className={tableStyles.td}>
-                        <strong>Room {booking.room?.roomNumber || 'N/A'}</strong>
-                      </td>
-                      <td className={tableStyles.td}>
-                        {new Date(booking.checkInDate).toLocaleDateString('en-US')}
-                      </td>
-                      <td className={tableStyles.td}>
-                        {new Date(booking.checkOutDate).toLocaleDateString('en-US')}
-                      </td>
-                      <td className={tableStyles.td}>{booking.numberOfGuests || 1}</td>
-                      <td className={tableStyles.td}>
-                        ₫{Number(booking.totalPrice || 0).toLocaleString('en-US')}
-                      </td>
-                      <td className={tableStyles.td}>
-                        <div className={styles.rowActions}>
-                          <button
-                            type="button"
-                            className={styles.btnDangerSolid}
-                            onClick={() => handleCheckOut(booking._id)}
-                            disabled={isProcessing}
-                          >
-                            <XCircle size={14} aria-hidden />
-                            Check-out
-                          </button>
-                          <button
-                            className={tableStyles.actionBtn}
-                            onClick={() => {
-                              setSelectedBooking(booking);
-                              setShowDetailModal(true);
-                            }}
-                            title="View details"
-                          >
-                            <Eye size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Booking Detail Modal */}
-      {showDetailModal && selectedBooking && (
-        <div className={styles.modalOverlay} onClick={() => setShowDetailModal(false)}>
-          <div className={`${styles.modal} ${styles.modalMax600}`} onClick={(e) => e.stopPropagation()}>
-            <h2 className={styles.modalFormTitle}>Booking details</h2>
-            <div className={styles.modalFormStack}>
-              <div>
-                <strong>Guest:</strong> {selectedBooking.guest?.fullName || 'N/A'}
-              </div>
-              <div>
-                <strong>Phone:</strong> {selectedBooking.guest?.phoneNumber || '—'}
-              </div>
-              <div>
-                <strong>Email:</strong> {selectedBooking.guest?.email || '—'}
-              </div>
-              <div>
-                <strong>Room:</strong> {selectedBooking.room?.roomNumber || 'N/A'} 
-                {selectedBooking.room?.roomType && ` (${selectedBooking.room.roomType.typeName})`}
-              </div>
-              <div>
-                <strong>Check-in:</strong> {new Date(selectedBooking.checkInDate).toLocaleDateString('en-US')}
-              </div>
-              <div>
-                <strong>Check-out:</strong> {new Date(selectedBooking.checkOutDate).toLocaleDateString('en-US')}
-              </div>
-              <div>
-                <strong>Guests:</strong> {selectedBooking.numberOfGuests || 1}
-              </div>
-              <div>
-                <strong>Total:</strong> ₫{Number(selectedBooking.totalPrice || 0).toLocaleString('en-US')}
-              </div>
-              <div>
-                <strong>Status:</strong>
-                <span className={`${badgeStyles.badge} ${
-                  selectedBooking.status === 'confirmed' ? badgeStyles.info :
-                  selectedBooking.status === 'checked_in' ? badgeStyles.success :
-                  selectedBooking.status === 'checked_out' ? badgeStyles.secondary : ''
-                } ${styles.badgeSpacer}`}>
-                  {selectedBooking.status === 'confirmed' ? 'Confirmed' :
-                   selectedBooking.status === 'checked_in' ? 'Checked in' :
-                   selectedBooking.status === 'checked_out' ? 'Checked out' :
-                   selectedBooking.status === 'cancelled' ? 'Cancelled' : selectedBooking.status}
-                </span>
-              </div>
-            </div>
-            <div className={styles.modalFooterBar}>
-              {selectedBooking.status === 'confirmed' && (
-                <button
-                  type="button"
-                  className={`${buttonStyles.primary} ${buttonStyles.md}`}
-                  onClick={() => {
-                    setShowDetailModal(false);
-                    handleCheckIn(selectedBooking._id);
-                  }}
-                  disabled={isProcessing}
-                >
-                  Check-in
-                </button>
-              )}
-              {selectedBooking.status === 'checked_in' && (
-                <button
-                  type="button"
-                  className={styles.btnDangerSolid}
-                  onClick={() => {
-                    setShowDetailModal(false);
-                    handleCheckOut(selectedBooking._id);
-                  }}
-                  disabled={isProcessing}
-                >
-                  Check-out
-                </button>
-              )}
-              <button
-                type="button"
-                className={`${buttonStyles.secondary} ${buttonStyles.md}`}
-                onClick={() => {
-                  setShowDetailModal(false);
-                  setSelectedBooking(null);
-                }}
-              >
-                Close
-              </button>
-            </div>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        </div>
-      )}
+        )}
+      </section>
+      {selection && <BookingDialog selection={selection} today={today} close={() => setSelection(null)} onComplete={onComplete} />}
     </div>
   );
-};
-
-export default CheckInOutTab;
+}

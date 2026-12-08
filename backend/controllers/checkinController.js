@@ -5,6 +5,7 @@ const Invoice = require('../models/invoiceModel');
 const Maintenance = require('../models/maintenanceModel');
 const mongoose = require('mongoose');
 const { sendCheckInEmail, sendCheckoutInvoiceEmail } = require('./notificationController');
+const { fail, todayVN } = require('../utils/integrationBooking');
 
 /**
  * @desc    Check-in
@@ -12,7 +13,8 @@ const { sendCheckInEmail, sendCheckoutInvoiceEmail } = require('./notificationCo
  * @access  Private (Receptionist)
  */
 const checkIn = asyncHandler(async (req, res) => {
-  const { bookingId } = req.body;
+  const { bookingId, lateArrivalReason } = req.body;
+  const now = new Date();
 
   const session = await mongoose.startSession();
   session.startTransaction();
@@ -27,6 +29,13 @@ const checkIn = asyncHandler(async (req, res) => {
       res.status(400);
       throw new Error(`Booking status is '${booking.status}'; check-in is not allowed`);
     }
+
+    const today = todayVN(now);
+    const arrival = todayVN(booking.checkInDate);
+    const departure = todayVN(booking.checkOutDate);
+    if (today < arrival) fail(409, 'Check-in is too early. Reschedule the booking first.');
+    if (today >= departure) fail(409, 'The scheduled stay has ended. Check-in is closed.');
+    if (today > arrival && !lateArrivalReason) fail(400, 'Enter a reason to confirm late check-in.');
 
     const room = await Room.findById(booking.room).session(session);
     if (!room) {
@@ -54,6 +63,8 @@ const checkIn = asyncHandler(async (req, res) => {
     await Room.findByIdAndUpdate(booking.room, { status: 'occupied' }).session(session);
 
     booking.status = 'checked_in';
+    booking.actualCheckInAt = now;
+    if (today > arrival) booking.lateArrivalReason = lateArrivalReason;
     await booking.save({ session });
 
     await session.commitTransaction();
@@ -97,6 +108,7 @@ const checkIn = asyncHandler(async (req, res) => {
  */
 const checkOut = asyncHandler(async (req, res) => {
   const { bookingId } = req.body;
+  const now = new Date();
 
   const session = await mongoose.startSession();
   session.startTransaction();
@@ -120,6 +132,7 @@ const checkOut = asyncHandler(async (req, res) => {
     }).session(session);
 
     booking.status = 'checked_out';
+    booking.actualCheckOutAt = now;
 
     const invoice = await Invoice.findOneAndUpdate(
       { booking: booking._id },
@@ -127,7 +140,7 @@ const checkOut = asyncHandler(async (req, res) => {
         $setOnInsert: {
           booking: booking._id,
           totalAmount: booking.totalPrice,
-          issueDate: Date.now(),
+          issueDate: now,
           paymentStatus: 'pending',
         },
       },
@@ -175,7 +188,33 @@ const checkOut = asyncHandler(async (req, res) => {
   }
 });
 
+const markNoShow = asyncHandler(async (req, res) => {
+  const { bookingId, reason } = req.body;
+  const now = new Date();
+  const booking = await mongoose.connection.transaction(async session => {
+    const row = await Booking.findById(bookingId).session(session);
+    if (!row) fail(404, 'Booking not found');
+    if (row.status === 'no_show') return row;
+    if (row.status !== 'confirmed') fail(409, 'Only a confirmed booking can be marked as a no-show.');
+    if (todayVN(row.checkInDate) >= todayVN(now)) {
+      fail(409, 'A booking can be marked as a no-show after its scheduled arrival day.');
+    }
+
+    row.status = 'no_show';
+    row.noShow = { markedAt: now, markedBy: req.user._id, reason };
+    await row.save({ session });
+    await Invoice.updateOne(
+      { booking: row._id, paymentStatus: 'pending' },
+      { $set: { paymentStatus: 'cancelled' } },
+      { session },
+    );
+    return row;
+  });
+  res.json(booking);
+});
+
 module.exports = {
   checkIn,
   checkOut,
+  markNoShow,
 };

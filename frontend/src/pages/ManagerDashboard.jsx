@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { UserCheck, Bed, Users, DollarSign, Calendar, X, FileText, Home, Settings, MessageSquare } from 'lucide-react';
 import NavBar from '../components/NavBar';
 import StatCard from '../components/StatCard';
@@ -13,6 +13,16 @@ import RoomTypesTab from '../components/manager/RoomTypesTab';
 import ReportsTab from '../components/manager/ReportsTab';
 import GuestReviews from '../components/GuestReviews';
 import RevenueOverview from '../components/manager/RevenueOverview';
+const BookingOutlook = lazy(() => import('../components/manager/ManagerAnalytics')
+  .then(module => ({ default: module.BookingOutlook })));
+
+const roomStatusLabels = {
+  available: 'Ready',
+  occupied: 'Occupied',
+  dirty: 'Needs cleaning',
+  cleaning: 'Cleaning',
+  maintenance: 'Maintenance',
+};
 
 const ManagerDashboard = ({ onLogout }) => {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -27,7 +37,7 @@ const ManagerDashboard = ({ onLogout }) => {
   const [editingEmployeeId, setEditingEmployeeId] = useState(null);
 
   const [totalRooms, setTotalRooms] = useState(null);
-  const [occupiedRooms, setOccupiedRooms] = useState(null);
+  const [roomStatus, setRoomStatus] = useState(null);
   const [revenue, setRevenue] = useState(null);
   const [totalInvoices, setTotalInvoices] = useState(null);
   const [loadingData, setLoadingData] = useState(false);
@@ -63,8 +73,7 @@ const ManagerDashboard = ({ onLogout }) => {
       const roomsResp = await roomService.getRealtimeRoomStatus();
       if (roomsResp) {
         setTotalRooms(roomsResp.totalRooms ?? 0);
-        const occupied = (roomsResp.statsByStatus || []).find(s => s._id === 'occupied');
-        setOccupiedRooms(occupied ? occupied.count : 0);
+        setRoomStatus(Object.fromEntries((roomsResp.statsByStatus || []).map(({ _id, count }) => [_id, count])));
       }
 
       const revenueResp = await dashboardService.getRevenue();
@@ -79,8 +88,7 @@ const ManagerDashboard = ({ onLogout }) => {
         const roomsResp = await apiCall('/rooms/status/realtime');
         if (roomsResp) {
           setTotalRooms(roomsResp.totalRooms ?? 0);
-          const occupied = (roomsResp.statsByStatus || []).find(s => s._id === 'occupied');
-          setOccupiedRooms(occupied ? occupied.count : 0);
+          setRoomStatus(Object.fromEntries((roomsResp.statsByStatus || []).map(({ _id, count }) => [_id, count])));
         }
       } catch (_) { /* ignore */ }
       try {
@@ -183,6 +191,7 @@ const ManagerDashboard = ({ onLogout }) => {
     { id: 'rooms', label: 'Rooms', icon: Bed },
     { id: 'roomtypes', label: 'Room types', icon: Settings },
   ];
+  const occupiedRooms = roomStatus ? roomStatus.occupied ?? 0 : null;
   const occupancyRate = totalRooms ? Math.round(((occupiedRooms || 0) / totalRooms) * 100) : null;
 
   return (
@@ -237,7 +246,9 @@ const ManagerDashboard = ({ onLogout }) => {
               </div>
 
             <div className={`${styles.grid} ${styles.gridSingleStack}`}>
-              <RevenueOverview />
+              <Suspense fallback={<p role="status">Loading booking outlook…</p>}>
+                <BookingOutlook />
+              </Suspense>
               <div className={styles.dashboardPanel}>
                 <h3 className={styles.dashboardPanelTitle}>Room status</h3>
                 <div className={styles.flexColGapLg}>
@@ -245,17 +256,16 @@ const ManagerDashboard = ({ onLogout }) => {
                     <p className={styles.emptyStaffHint}>Loading...</p>
                   ) : (
                     <div className={styles.miniStatGrid}>
-                      <div className={styles.occupancySummary}>
-                        <div className={styles.flexBetween}>
-                          <span className={styles.miniStatLabel}>Occupied rooms</span>
-                          <strong>{occupiedRooms ?? '—'} / {totalRooms ?? '—'}</strong>
+                      {roomStatus && Object.entries(roomStatusLabels).map(([status, label]) => (
+                        <div className={styles.occupancySummary} key={status}>
+                          <div className={styles.flexBetween}>
+                            <span className={styles.miniStatLabel}>{label}</span>
+                            <strong>{roomStatus[status] ?? 0}</strong>
+                          </div>
+                          <meter className={styles.occupancyMeter} min={0} max={totalRooms || 1}
+                            value={roomStatus[status] ?? 0} aria-label={`${label} rooms`} />
                         </div>
-                        {occupancyRate != null && (
-                          <meter className={styles.occupancyMeter} min={0} max={100} value={occupancyRate} aria-label="Room occupancy">
-                            {occupancyRate}%
-                          </meter>
-                        )}
-                      </div>
+                      ))}
                       <div>
                         <div className={styles.miniStatLabel}>Paid invoices</div>
                         <div className={styles.miniStatValuePurple}>{totalInvoices || 0}</div>
@@ -264,6 +274,7 @@ const ManagerDashboard = ({ onLogout }) => {
                   )}
                 </div>
               </div>
+              <RevenueOverview />
             </div>
           </>
         )}

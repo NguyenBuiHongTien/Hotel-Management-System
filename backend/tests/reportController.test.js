@@ -1,7 +1,7 @@
 jest.mock('../models/reportModel', () => ({ create: jest.fn(), find: jest.fn(), findById: jest.fn() }));
-jest.mock('../models/roomModel', () => ({ countDocuments: jest.fn(), aggregate: jest.fn() }));
+jest.mock('../models/roomModel', () => ({ find: jest.fn() }));
 jest.mock('../models/invoiceModel', () => ({ aggregate: jest.fn() }));
-jest.mock('../models/bookingModel', () => ({ countDocuments: jest.fn(), distinct: jest.fn() }));
+jest.mock('../models/bookingModel', () => ({ find: jest.fn() }));
 
 const Room = require('../models/roomModel');
 const Invoice = require('../models/invoiceModel');
@@ -46,15 +46,19 @@ describe('reportController date range validation', () => {
     expect(res.status).toHaveBeenCalledWith(400);
     expect(next).toHaveBeenCalled();
     expect(String(next.mock.calls[0][0].message)).toContain('on or before');
-    expect(Room.countDocuments).not.toHaveBeenCalled();
-    expect(Booking.countDocuments).not.toHaveBeenCalled();
+    expect(Room.find).not.toHaveBeenCalled();
+    expect(Booking.find).not.toHaveBeenCalled();
   });
 
-  it('returns payload when range is valid', async () => {
-    Room.countDocuments.mockResolvedValue(10);
-    Booking.countDocuments.mockResolvedValue(3);
-    Booking.distinct.mockResolvedValue(['room-1', 'room-2']);
-    Room.aggregate.mockResolvedValue([{ _id: 'available', count: 8 }]);
+  it('clips reservations to the inclusive report range and counts each room-night once', async () => {
+    Room.find.mockReturnValue({ select: () => ({ lean: async () => [
+      { _id: 'room-1', status: 'occupied' }, { _id: 'room-2', status: 'available' },
+    ] }) });
+    Booking.find.mockReturnValue({ select: () => ({ sort: () => ({ lean: async () => [
+      { room: 'room-1', checkInDate: '2026-04-28', checkOutDate: '2026-05-03' },
+      { room: 'room-1', checkInDate: '2026-05-02', checkOutDate: '2026-05-04' },
+      { room: 'room-2', checkInDate: '2026-04-30', checkOutDate: '2026-05-01' },
+    ] }) }) });
 
     const req = { query: { fromDate: '2026-05-01', toDate: '2026-05-02' } };
     const res = createRes();
@@ -64,6 +68,11 @@ describe('reportController date range validation', () => {
 
     expect(next).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(200);
-    expect(res.json).toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      bookingsOverlapping: 2,
+      occupiedRoomNights: 2,
+      availableRoomNights: 4,
+      occupancyRate: 50,
+    }));
   });
 });

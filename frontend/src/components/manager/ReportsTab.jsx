@@ -10,6 +10,8 @@ import buttonStyles from '../../styles/Button.module.css';
 
 const normalizeReportList = (data) => asArray(data, 'reports');
 const MonthlyRevenue = lazy(() => import('./MonthlyRevenue'));
+const RoomPerformance = lazy(() => import('./ManagerAnalytics')
+  .then(module => ({ default: module.RoomPerformance })));
 
 const reportTypeLabel = (type) => {
   if (type === 'occupancy') return 'Occupancy';
@@ -101,7 +103,12 @@ const ReportsTab = () => {
         <ul className={styles.listMuted}>
           <li>Total rooms: <strong>{d.totalRooms ?? '—'}</strong></li>
           <li>Rooms with overlapping bookings in range: <strong>{d.distinctRoomsWithOverlap ?? '—'}</strong></li>
-          <li>Estimated occupancy rate: <strong>{d.occupancyRate != null ? `${d.occupancyRate}%` : '—'}</strong></li>
+          {d.availableRoomNights != null ? (
+            <li>Room-night occupancy: <strong>{d.occupancyRate != null ? `${d.occupancyRate}%` : '—'}</strong>
+              {' '}({d.occupiedRoomNights} / {d.availableRoomNights} room nights)</li>
+          ) : (
+            <li>Share of rooms with a booking in the period: <strong>{d.occupancyRate != null ? `${d.occupancyRate}%` : '—'}</strong></li>
+          )}
           <li>Overlapping bookings in range: <strong>{d.bookingsOverlapping ?? '—'}</strong></li>
         </ul>
       );
@@ -131,9 +138,14 @@ const ReportsTab = () => {
         </button>
       </div>
 
-      <Suspense fallback={<p role="status">Loading revenue chart…</p>}>
-        <MonthlyRevenue />
-      </Suspense>
+      <div className={`${styles.grid} ${styles.gridSingleStack} ${styles.mbLg}`}>
+        <Suspense fallback={<p role="status">Loading room performance…</p>}>
+          <RoomPerformance />
+        </Suspense>
+        <Suspense fallback={<p role="status">Loading revenue chart…</p>}>
+          <MonthlyRevenue />
+        </Suspense>
+      </div>
 
       {/* Stats */}
       <div className={`${styles.grid} ${styles.grid3} ${styles.mbLg}`}>
